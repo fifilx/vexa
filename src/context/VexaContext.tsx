@@ -8,6 +8,7 @@ import {
   AppNotification,
   PolicyStatus
 } from '../types/vexa';
+import { supabaseAuth, isSupabaseConfigured } from '../lib/supabase';
 
 interface VexaContextType {
   user: UserProfile | null;
@@ -353,29 +354,53 @@ export const VexaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return 'active';
   };
 
-  const login = async (email: string): Promise<boolean> => {
+  const login = async (email: string, password: string): Promise<boolean> => {
+    if (isSupabaseConfigured) {
+      const { data, error } = await supabaseAuth.signIn(email, password);
+      if (error || !data.user) return false;
+      const sbUser = data.user;
+      const newUser: UserProfile = {
+        id: sbUser.id,
+        name: sbUser.user_metadata?.name || email.split('@')[0],
+        email: sbUser.email || email,
+        phone: sbUser.user_metadata?.phone || '',
+      };
+      setUser(newUser);
+      return true;
+    }
+    // localStorage fallback
     const newUser: UserProfile = {
       id: 'u_' + Date.now(),
       name: email.split('@')[0].replace('.', ' ') || 'Driver',
-      email: email,
-      phone: '0712345678'
-    };
-    setUser(newUser);
-    return true;
-  };
-
-  const register = async (name: string, email: string, phone: string): Promise<boolean> => {
-    const newUser: UserProfile = {
-      id: 'u_' + Date.now(),
-      name,
       email,
-      phone
+      phone: '0712345678',
     };
     setUser(newUser);
     return true;
   };
 
-  const logout = () => {
+  const register = async (name: string, email: string, phone: string, password: string): Promise<boolean> => {
+    if (isSupabaseConfigured) {
+      const { data, error } = await supabaseAuth.signUp(email, password, name, phone);
+      if (error || !data.user) return false;
+      const sbUser = data.user;
+      const newUser: UserProfile = {
+        id: sbUser.id,
+        name,
+        email: sbUser.email || email,
+        phone,
+      };
+      setUser(newUser);
+      return true;
+    }
+    // localStorage fallback
+    const newUser: UserProfile = { id: 'u_' + Date.now(), name, email, phone };
+    setUser(newUser);
+    return true;
+  };
+
+  const logout = async () => {
+    if (isSupabaseConfigured) await supabaseAuth.signOut();
     setUser(null);
   };
 
