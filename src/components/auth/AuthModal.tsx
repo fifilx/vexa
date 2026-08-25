@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useVexa } from '../../context/VexaContext';
-import { Car, Lock, Mail, User as UserIcon, Phone, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { Car, Lock, Mail, User as UserIcon, Phone, ArrowRight, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 
 export const AuthModal: React.FC = () => {
@@ -13,6 +13,8 @@ export const AuthModal: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSignIn = async (e: React.FormEvent) => {
@@ -22,11 +24,18 @@ export const AuthModal: React.FC = () => {
       return;
     }
     setIsLoading(true);
-    setTimeout(async () => {
-      await login(email, password);
+    try {
+      const ok = await login(email, password);
+      if (!ok) {
+        toast.error('Invalid email or password. Please try again.');
+      } else {
+        toast.success('Welcome back to Vexa!');
+      }
+    } catch {
+      toast.error('Sign in failed. Please check your connection and try again.');
+    } finally {
       setIsLoading(false);
-      toast.success('Welcome back to Vexa!');
-    }, 600);
+    }
   };
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -35,39 +44,51 @@ export const AuthModal: React.FC = () => {
       toast.error('Please fill in all required fields');
       return;
     }
+    if (password.length < 6) {
+      toast.error('Password must be at least 6 characters');
+      return;
+    }
     if (password !== confirmPassword) {
       toast.error('Passwords do not match');
       return;
     }
     setIsLoading(true);
-    setTimeout(async () => {
-      await register(name, email, phone, password);
+    try {
+      const ok = await register(name, email, phone, password);
+      if (!ok) {
+        toast.error('Could not create account. The email may already be in use.');
+      } else {
+        toast.success('Account created! Welcome to Vexa.');
+      }
+    } catch {
+      toast.error('Registration failed. Please check your connection and try again.');
+    } finally {
       setIsLoading(false);
-      toast.success('Account created successfully!');
-    }, 600);
+    }
   };
+
+  const inputClass =
+    'w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 transition-colors';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-lg p-4 overflow-y-auto">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl text-slate-900 dark:text-slate-100 relative overflow-hidden">
-        
-        {/* Decorative ambient background glows */}
-        <div className="absolute -top-24 -left-24 w-48 h-48 bg-emerald-500/20 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-teal-500/20 rounded-full blur-3xl"></div>
+      <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl text-slate-900 dark:text-slate-100 relative overflow-hidden my-auto">
 
-        {/* 1. SPLASH SCREEN */}
+        {/* Decorative glows */}
+        <div className="absolute -top-24 -left-24 w-48 h-48 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-teal-500/20 rounded-full blur-3xl pointer-events-none" />
+
+        {/* ── 1. SPLASH ── */}
         {authMode === 'splash' && (
-          <div className="py-8 text-center space-y-6 animate-fadeIn">
+          <div className="py-8 text-center space-y-6">
             <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white shadow-xl shadow-emerald-500/30">
               <Car className="w-10 h-10" />
             </div>
 
             <div>
-              <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-2">
-                Vexa
-              </h1>
+              <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-2">Vexa</h1>
               <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
-                “Never miss your car insurance renewal.”
+                "Never miss your car insurance renewal."
               </p>
             </div>
 
@@ -77,7 +98,7 @@ export const AuthModal: React.FC = () => {
 
             <button
               onClick={() => setAuthMode('welcome')}
-              className="w-full flex items-center justify-center space-x-2 py-3.5 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold rounded-2xl shadow-xl shadow-emerald-500/25 transition-all transform active:scale-95"
+              className="w-full flex items-center justify-center space-x-2 py-3.5 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold rounded-2xl shadow-xl shadow-emerald-500/25 transition-all active:scale-95"
             >
               <span>Get Started</span>
               <ArrowRight className="w-5 h-5" />
@@ -85,9 +106,9 @@ export const AuthModal: React.FC = () => {
           </div>
         )}
 
-        {/* 2. WELCOME SCREEN */}
+        {/* ── 2. WELCOME ── */}
         {authMode === 'welcome' && (
-          <div className="py-6 text-center space-y-6 animate-fadeIn">
+          <div className="py-6 text-center space-y-6">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
               <ShieldCheck className="w-8 h-8" />
             </div>
@@ -112,66 +133,66 @@ export const AuthModal: React.FC = () => {
                 Create Account
               </button>
             </div>
-
-            {/* Quick Demo Login Preset */}
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-              <button
-                onClick={() => login('fionambae437@gmail.com', 'demo')}
-                className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-bold flex items-center justify-center space-x-1 mx-auto"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Continue as Demo User (Fiona Mbae)</span>
-              </button>
-            </div>
           </div>
         )}
 
-        {/* 3. LOGIN SCREEN */}
+        {/* ── 3. LOGIN ── */}
         {authMode === 'login' && (
-          <div className="space-y-5 animate-fadeIn">
+          <div className="space-y-5">
             <div>
               <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">Sign In</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">Access your saved insurance policies</p>
             </div>
 
             <form onSubmit={handleSignIn} className="space-y-4">
+              {/* Email */}
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">Email / Phone</label>
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">
+                  Email Address
+                </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
-                    type="text"
+                    type="email"
                     required
-                    placeholder="e.g. fionambae437@gmail.com"
+                    placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                    className={inputClass}
+                    style={{ paddingRight: '2.5rem' }}
                   />
                 </div>
               </div>
 
+              {/* Password */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Password</label>
-                  <a href="#forgot" onClick={(e) => { e.preventDefault(); toast.info('Password reset link sent to email'); }} className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-medium">Forgot password?</a>
                 </div>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     required
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                    className={inputClass}
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(p => !p)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
               </div>
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3.5 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold rounded-2xl shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center space-x-2"
+                className="w-full py-3.5 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-60 text-white font-semibold rounded-2xl shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center space-x-2"
               >
                 {isLoading ? (
                   <span>Signing in...</span>
@@ -198,15 +219,16 @@ export const AuthModal: React.FC = () => {
           </div>
         )}
 
-        {/* 4. CREATE ACCOUNT SCREEN */}
+        {/* ── 4. REGISTER ── */}
         {authMode === 'register' && (
-          <div className="space-y-4 animate-fadeIn">
+          <div className="space-y-4">
             <div>
               <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">Create Account</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">Start tracking your car insurance renewals</p>
             </div>
 
             <form onSubmit={handleRegister} className="space-y-3">
+              {/* Full Name */}
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Full Name</label>
                 <div className="relative">
@@ -214,14 +236,16 @@ export const AuthModal: React.FC = () => {
                   <input
                     type="text"
                     required
-                    placeholder="Fiona Mbae"
+                    placeholder="Your full name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                    className={inputClass}
+                    style={{ paddingRight: '2.5rem' }}
                   />
                 </div>
               </div>
 
+              {/* Email */}
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Email Address</label>
                 <div className="relative">
@@ -229,62 +253,83 @@ export const AuthModal: React.FC = () => {
                   <input
                     type="email"
                     required
-                    placeholder="fionambae437@gmail.com"
+                    placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                    className={inputClass}
+                    style={{ paddingRight: '2.5rem' }}
                   />
                 </div>
               </div>
 
+              {/* Phone */}
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Phone Number</label>
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  Phone Number <span className="text-slate-400 font-normal">(optional)</span>
+                </label>
                 <div className="relative">
                   <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="tel"
-                    placeholder="0712345678"
+                    placeholder="e.g. 0712345678"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                    className={inputClass}
+                    style={{ paddingRight: '2.5rem' }}
                   />
                 </div>
               </div>
 
+              {/* Password */}
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Password</label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     required
-                    placeholder="••••••••"
+                    placeholder="Min. 6 characters"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                    className={inputClass}
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(p => !p)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
               </div>
 
+              {/* Confirm Password */}
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Confirm Password</label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
-                    type="password"
+                    type={showConfirmPassword ? 'text' : 'password'}
                     required
-                    placeholder="••••••••"
+                    placeholder="Repeat password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                    className={inputClass}
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(p => !p)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  >
+                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
               </div>
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold rounded-2xl shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center space-x-2 mt-2"
+                className="w-full py-3 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-60 text-white font-semibold rounded-2xl shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center space-x-2 mt-2"
               >
                 {isLoading ? (
                   <span>Creating Account...</span>

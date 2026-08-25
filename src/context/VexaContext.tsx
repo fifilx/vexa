@@ -49,238 +49,58 @@ interface VexaContextType {
   getCurrentPolicyForVehicle: (vehicleId: string) => InsurancePolicy | undefined;
 }
 
-const INITIAL_USER: UserProfile = {
-  id: 'u_101',
-  name: 'Fiona Mbae',
-  email: 'fionambae437@gmail.com',
-  phone: '0712345678',
-  avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200'
-};
-
-const INITIAL_VEHICLES: Vehicle[] = [
-  {
-    id: 'v_1',
-    userId: 'u_101',
-    registrationNumber: 'KDA 123A',
-    make: 'Toyota',
-    model: 'Fielder',
-    year: 2018,
-    nickname: 'Fielder',
-    currentPolicyId: 'p_1',
-    createdAt: '2025-08-01'
-  },
-  {
-    id: 'v_2',
-    userId: 'u_101',
-    registrationNumber: 'KDB 456B',
-    make: 'Subaru',
-    model: 'Forester',
-    year: 2020,
-    nickname: 'Subie',
-    currentPolicyId: 'p_2',
-    createdAt: '2025-08-05'
-  },
-  {
-    id: 'v_3',
-    userId: 'u_101',
-    registrationNumber: 'KCC 789C',
-    make: 'Nissan',
-    model: 'X-Trail',
-    year: 2017,
-    nickname: 'Family Cruiser',
-    currentPolicyId: 'p_3',
-    createdAt: '2024-07-15'
-  }
-];
-
-// Reference current date is set around August 2026
-const INITIAL_POLICIES: InsurancePolicy[] = [
-  {
-    id: 'p_1',
-    vehicleId: 'v_1',
-    provider: 'Jubilee Insurance',
-    policyNumber: 'POL123456',
-    startDate: '2025-09-01',
-    expiryDate: '2026-08-31',
-    status: 'active',
-    policyHolderName: 'Fiona Mbae',
-    coverageType: 'Comprehensive Insurance',
-    premiumAmount: 'KES 45,000',
-    documentUrl: '#',
-    documentName: 'Jubilee_Insurance_Certificate_KDA123A.pdf',
-    documentSize: '1.4 MB',
-    createdAt: '2025-08-30',
-    yearPeriod: '2025–2026'
-  },
-  {
-    id: 'p_1_old',
-    vehicleId: 'v_1',
-    provider: 'Jubilee Insurance',
-    policyNumber: 'POL009988',
-    startDate: '2024-09-01',
-    expiryDate: '2025-08-31',
-    status: 'expired',
-    policyHolderName: 'Fiona Mbae',
-    coverageType: 'Comprehensive Insurance',
-    premiumAmount: 'KES 42,000',
-    documentUrl: '#',
-    documentName: 'Jubilee_Insurance_2024_KDA123A.pdf',
-    documentSize: '1.2 MB',
-    createdAt: '2024-08-30',
-    yearPeriod: '2024–2025'
-  },
-  {
-    id: 'p_2',
-    vehicleId: 'v_2',
-    provider: 'APA Insurance',
-    policyNumber: 'APA987654',
-    startDate: '2025-08-14',
-    expiryDate: '2026-08-13',
-    status: 'expiring_soon',
-    policyHolderName: 'Fiona Mbae',
-    coverageType: 'Comprehensive Insurance',
-    premiumAmount: 'KES 58,000',
-    documentUrl: '#',
-    documentName: 'APA_Cover_KDB456B.pdf',
-    documentSize: '2.1 MB',
-    createdAt: '2025-08-10',
-    yearPeriod: '2025–2026'
-  },
-  {
-    id: 'p_3',
-    vehicleId: 'v_3',
-    provider: 'Britam Insurance',
-    policyNumber: 'BRT554433',
-    startDate: '2025-08-01',
-    expiryDate: '2026-08-01',
-    status: 'expired',
-    policyHolderName: 'Fiona Mbae',
-    coverageType: 'Third-Party Only',
-    premiumAmount: 'KES 15,000',
-    documentUrl: '#',
-    documentName: 'Britam_Policy_KCC789C.pdf',
-    documentSize: '890 KB',
-    createdAt: '2025-07-28',
-    yearPeriod: '2025–2026'
-  }
-];
-
-const INITIAL_DOCUMENTS: InsuranceDocument[] = [
-  {
-    id: 'doc_1',
-    vehicleId: 'v_1',
-    policyId: 'p_1',
-    title: 'Insurance Certificate 2026',
-    vehicleReg: 'KDA 123A',
-    uploadDate: '2025-08-30',
-    expiryDate: '2026-08-31',
-    status: 'active',
-    fileType: 'pdf',
-    fileSize: '1.4 MB'
-  },
-  {
-    id: 'doc_2',
-    vehicleId: 'v_1',
-    policyId: 'p_1_old',
-    title: 'Previous Insurance 2025',
-    vehicleReg: 'KDA 123A',
-    uploadDate: '2024-08-30',
-    expiryDate: '2025-08-31',
-    status: 'expired',
-    fileType: 'pdf',
-    fileSize: '1.2 MB'
-  },
-  {
-    id: 'doc_3',
-    vehicleId: 'v_2',
-    policyId: 'p_2',
-    title: 'APA Insurance Cover 2026',
-    vehicleReg: 'KDB 456B',
-    uploadDate: '2025-08-10',
-    expiryDate: '2026-08-13',
-    status: 'expiring_soon',
-    fileType: 'pdf',
-    fileSize: '2.1 MB'
-  },
-  {
-    id: 'doc_4',
-    vehicleId: 'v_3',
-    policyId: 'p_3',
-    title: 'Britam Third-Party Certificate',
-    vehicleReg: 'KCC 789C',
-    uploadDate: '2025-07-28',
-    expiryDate: '2026-08-01',
-    status: 'expired',
-    fileType: 'pdf',
-    fileSize: '890 KB'
-  }
-];
-
-const INITIAL_NOTIFICATIONS: AppNotification[] = [
-  {
-    id: 'n_1',
-    title: '🚗 Insurance Expiring Soon',
-    message: 'Your Subaru Forester (KDB 456B) insurance expires in 5 days.',
-    vehicleReg: 'KDB 456B',
-    vehicleName: 'Subaru Forester',
-    expiryDate: '13 August 2026',
-    daysRemaining: 5,
-    dateSent: '2026-08-08',
-    read: false,
-    type: 'warning'
-  },
-  {
-    id: 'n_2',
-    title: '🚨 Insurance Expired',
-    message: 'Your Nissan X-Trail (KCC 789C) insurance expired on 1 August 2026. Upload new insurance to stay protected.',
-    vehicleReg: 'KCC 789C',
-    vehicleName: 'Nissan X-Trail',
-    expiryDate: '01 August 2026',
-    daysRemaining: -7,
-    dateSent: '2026-08-01',
-    read: true,
-    type: 'alert'
-  },
-  {
-    id: 'n_3',
-    title: '📅 30-Day Reminder',
-    message: 'Toyota Fielder (KDA 123A) insurance expires on 31 August 2026 (23 days remaining).',
-    vehicleReg: 'KDA 123A',
-    vehicleName: 'Toyota Fielder',
-    expiryDate: '31 August 2026',
-    daysRemaining: 23,
-    dateSent: '2026-08-01',
-    read: true,
-    type: 'info'
-  }
-];
-
 const VexaContext = createContext<VexaContextType | undefined>(undefined);
+
+// Helper: wipe all vexa localStorage keys so old demo data never leaks
+const clearDemoCache = () => {
+  ['vexa_user', 'vexa_vehicles', 'vexa_policies', 'vexa_documents', 'vexa_notifications'].forEach(k =>
+    localStorage.removeItem(k)
+  );
+};
 
 export const VexaProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(() => {
-    const saved = localStorage.getItem('vexa_user');
-    return saved ? JSON.parse(saved) : INITIAL_USER;
+    try {
+      const saved = localStorage.getItem('vexa_user');
+      if (!saved) return null;
+      const parsed = JSON.parse(saved) as UserProfile;
+      // Reject any cached demo user so they're forced to log in properly
+      if (parsed?.email === 'fionambae437@gmail.com' || parsed?.id === 'u_101') {
+        clearDemoCache();
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
   });
 
   const [vehicles, setVehicles] = useState<Vehicle[]>(() => {
-    const saved = localStorage.getItem('vexa_vehicles');
-    return saved ? JSON.parse(saved) : INITIAL_VEHICLES;
+    try {
+      const saved = localStorage.getItem('vexa_vehicles');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
   });
 
   const [policies, setPolicies] = useState<InsurancePolicy[]>(() => {
-    const saved = localStorage.getItem('vexa_policies');
-    return saved ? JSON.parse(saved) : INITIAL_POLICIES;
+    try {
+      const saved = localStorage.getItem('vexa_policies');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
   });
 
   const [documents, setDocuments] = useState<InsuranceDocument[]>(() => {
-    const saved = localStorage.getItem('vexa_documents');
-    return saved ? JSON.parse(saved) : INITIAL_DOCUMENTS;
+    try {
+      const saved = localStorage.getItem('vexa_documents');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
   });
 
   const [notifications, setNotifications] = useState<AppNotification[]>(() => {
-    const saved = localStorage.getItem('vexa_notifications');
-    return saved ? JSON.parse(saved) : INITIAL_NOTIFICATIONS;
+    try {
+      const saved = localStorage.getItem('vexa_notifications');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
   });
 
   const [notificationSettings, setNotificationSettings] = useState<NotificationSetting>(() => {
@@ -297,7 +117,7 @@ export const VexaProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   const [activeTab, setActiveTab] = useState<string>('home');
-  const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>('v_1');
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isScanModalOpen, setIsScanModalOpen] = useState<boolean>(false);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
