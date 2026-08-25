@@ -1,0 +1,27 @@
+{
+  "name": "Vexa – Insurance Reminder",
+  "short_name": "Vexa",
+  "description": "Never miss your car insurance renewal. Scan, track and get reminders.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["utilities", "finance"],
+  "screenshots": [],
+  "prefer_related_applications": false
+}
