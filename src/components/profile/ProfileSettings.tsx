@@ -11,7 +11,8 @@ import {
   ChevronUp,
   MessageSquare,
   Sparkles,
-  Save
+  Save,
+  User as UserIcon
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -28,9 +29,9 @@ export const ProfileSettings: React.FC = () => {
   const [activeSubTab, setActiveSubTab] = useState<'profile' | 'notifications' | 'settings' | 'help'>('profile');
 
   // Edit Profile state
-  const [name, setName] = useState(user?.name || 'Fiona Mbae');
-  const [email, setEmail] = useState(user?.email || 'fionambae437@gmail.com');
-  const [phone, setPhone] = useState(user?.phone || '0712345678');
+  const [name, setName] = useState(user?.name || 'Driver');
+  const [email, setEmail] = useState(user?.email || '');
+  const [phone, setPhone] = useState(user?.phone || '');
   const [isEditingProfile, setIsEditingProfile] = useState(false);
 
   // Settings states
@@ -43,15 +44,15 @@ export const ProfileSettings: React.FC = () => {
   const faqs = [
     {
       q: 'How do I add insurance?',
-      a: 'Tap the "+ Add Insurance" button on the dashboard. You can either point your camera at your insurance certificate to scan it with OCR or upload a PDF/Image file.'
+      a: 'Tap the "+ Add Insurance" button on the dashboard or bottom bar. You can take a photo of your certificate/sticker with your phone camera or upload a PDF/Image file.'
     },
     {
       q: 'How does Vexa detect my expiry date?',
-      a: 'Vexa uses OCR (Optical Character Recognition) technology to analyze policy certificates and automatically find the provider, vehicle registration, and policy expiry date.'
+      a: 'Vexa analyzes policy certificates and automatically finds the provider, vehicle registration, and policy expiry date.'
     },
     {
       q: 'What happens when my insurance expires?',
-      a: 'Vexa marks your vehicle with a 🔴 EXPIRED status and displays a prominent renewal alert banner on your dashboard, guiding you to upload a new certificate.'
+      a: 'Vexa marks your vehicle with a 🔴 EXPIRED status and displays a renewal alert banner on your dashboard, guiding you to upload a new certificate.'
     },
     {
       q: 'Can I add multiple cars?',
@@ -72,17 +73,15 @@ export const ProfileSettings: React.FC = () => {
   return (
     <div className="space-y-6 animate-fadeIn max-w-4xl mx-auto text-slate-900 dark:text-slate-100">
       
-      {/* Profile Header Header */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md dark:shadow-xl">
+      {/* Profile Header Card */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 shadow-md dark:shadow-xl">
         <div className="flex items-center space-x-4">
-          <img
-            src={user?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200'}
-            alt={user?.name || 'Profile'}
-            className="w-16 h-16 rounded-full border-2 border-emerald-500/50 object-cover shadow-lg"
-          />
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 text-white font-black text-xl sm:text-2xl flex items-center justify-center border-2 border-emerald-500/50 shadow-lg">
+            {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+          </div>
           <div>
-            <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">{user?.name || 'Fiona Mbae'}</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{user?.email || 'fionambae437@gmail.com'}</p>
+            <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">{user?.name || 'Driver'}</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{user?.email || 'driver@vexa.app'}</p>
             <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 mt-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
               <Sparkles className="w-3 h-3" />
               <span>Vexa Car Protection Member</span>
@@ -92,18 +91,18 @@ export const ProfileSettings: React.FC = () => {
 
         <button
           onClick={logout}
-          className="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 hover:border-rose-500/40 rounded-xl text-xs font-semibold flex items-center space-x-2 transition-colors"
+          className="w-full sm:w-auto justify-center px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 hover:border-rose-500/40 rounded-xl text-xs font-semibold flex items-center space-x-2 transition-colors"
         >
           <LogOut className="w-4 h-4" />
           <span>Log Out</span>
         </button>
       </div>
 
-      {/* Navigation Sub-Tabs */}
-      <div className="flex items-center space-x-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+      {/* Navigation Sub-Tabs (Horizontally scrollable on mobile) */}
+      <div className="flex items-center space-x-2 border-b border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto no-scrollbar">
         <button
           onClick={() => setActiveSubTab('profile')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
             activeSubTab === 'profile'
               ? 'bg-emerald-500 text-white shadow-lg'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
@@ -113,7 +112,7 @@ export const ProfileSettings: React.FC = () => {
         </button>
         <button
           onClick={() => setActiveSubTab('notifications')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
             activeSubTab === 'notifications'
               ? 'bg-emerald-500 text-white shadow-lg'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
@@ -123,7 +122,7 @@ export const ProfileSettings: React.FC = () => {
         </button>
         <button
           onClick={() => setActiveSubTab('settings')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
             activeSubTab === 'settings'
               ? 'bg-emerald-500 text-white shadow-lg'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
@@ -133,7 +132,7 @@ export const ProfileSettings: React.FC = () => {
         </button>
         <button
           onClick={() => setActiveSubTab('help')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
             activeSubTab === 'help'
               ? 'bg-emerald-500 text-white shadow-lg'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
@@ -145,7 +144,7 @@ export const ProfileSettings: React.FC = () => {
 
       {/* SUB-TAB 1: MY PROFILE */}
       {activeSubTab === 'profile' && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-6 shadow-md dark:shadow-xl">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-6 shadow-md dark:shadow-xl">
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
             <h3 className="font-bold text-slate-900 dark:text-white text-base">Account Information</h3>
             <button
@@ -197,19 +196,19 @@ export const ProfileSettings: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800">
                 <span className="text-xs text-slate-500 block">Full Name</span>
-                <span className="font-semibold text-slate-900 dark:text-white">{name}</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{user?.name || name}</span>
               </div>
               <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800">
                 <span className="text-xs text-slate-500 block">Email Address</span>
-                <span className="font-semibold text-slate-900 dark:text-white">{email}</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{user?.email || email}</span>
               </div>
               <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800">
                 <span className="text-xs text-slate-500 block">Phone Number</span>
-                <span className="font-semibold text-slate-900 dark:text-white">{phone}</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{user?.phone || phone || 'Not specified'}</span>
               </div>
               <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800">
                 <span className="text-xs text-slate-500 block">Account Status</span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">🟢 Verified & Protected</span>
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">🟢 Verified &amp; Protected</span>
               </div>
             </div>
           )}
@@ -219,7 +218,7 @@ export const ProfileSettings: React.FC = () => {
       {/* SUB-TAB 2: NOTIFICATION & REMINDER SCHEDULE */}
       {activeSubTab === 'notifications' && (
         <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-5 shadow-md dark:shadow-xl">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5 shadow-md dark:shadow-xl">
             <div>
               <h3 className="font-bold text-slate-900 dark:text-white text-base">Reminder Schedule</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">Choose when Vexa reminds you before your car insurance expires</p>
@@ -278,10 +277,10 @@ export const ProfileSettings: React.FC = () => {
             </div>
           </div>
 
-          {/* SIMULATED PUSH NOTIFICATION SAMPLE */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-3 shadow-md dark:shadow-xl">
+          {/* SAMPLE REMINDER PREVIEW */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-3 shadow-md dark:shadow-xl">
             <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Sample Push Notification Preview
+              Push Notification Preview
             </h4>
             <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-emerald-500/30 text-xs space-y-2">
               <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-400 font-bold">
@@ -292,7 +291,7 @@ export const ProfileSettings: React.FC = () => {
                 <span className="text-[10px] text-slate-500">Just now</span>
               </div>
               <p className="text-slate-700 dark:text-slate-300">
-                Your Toyota Fielder insurance expires in 7 days. Expiry date: 31 August 2026. Open Vexa to view your insurance details.
+                Your vehicle insurance expires in 7 days. Open Vexa to view your policy and renew on time.
               </p>
             </div>
           </div>
@@ -301,8 +300,8 @@ export const ProfileSettings: React.FC = () => {
 
       {/* SUB-TAB 3: APP SETTINGS */}
       {activeSubTab === 'settings' && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-6 shadow-md dark:shadow-xl">
-          <h3 className="font-bold text-slate-900 dark:text-white text-base border-b border-slate-200 dark:border-slate-800 pb-3">Preferences & Security</h3>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-6 shadow-md dark:shadow-xl">
+          <h3 className="font-bold text-slate-900 dark:text-white text-base border-b border-slate-200 dark:border-slate-800 pb-3">Preferences &amp; Security</h3>
 
           <div className="space-y-4 text-sm">
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800">
@@ -350,10 +349,10 @@ export const ProfileSettings: React.FC = () => {
         </div>
       )}
 
-      {/* SUB-TAB 4: HELP & SUPPORT */}
+      {/* SUB-TAB 4: HELP & FAQ */}
       {activeSubTab === 'help' && (
         <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4 shadow-md dark:shadow-xl">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4 shadow-md dark:shadow-xl">
             <h3 className="font-bold text-slate-900 dark:text-white text-base border-b border-slate-200 dark:border-slate-800 pb-3">Frequently Asked Questions</h3>
 
             <div className="space-y-3">
@@ -361,10 +360,10 @@ export const ProfileSettings: React.FC = () => {
                 <div key={idx} className="bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
                   <button
                     onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
-                    className="w-full p-4 text-left flex items-center justify-between font-semibold text-sm text-slate-900 dark:text-slate-100 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+                    className="w-full p-4 text-left flex items-center justify-between font-semibold text-xs sm:text-sm text-slate-900 dark:text-slate-100 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
                   >
                     <span>{faq.q}</span>
-                    {openFaqIndex === idx ? <ChevronUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                    {openFaqIndex === idx ? <ChevronUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" /> : <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />}
                   </button>
                   {openFaqIndex === idx && (
                     <div className="px-4 pb-4 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800/60 pt-3">
@@ -376,7 +375,7 @@ export const ProfileSettings: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md dark:shadow-xl">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md dark:shadow-xl">
             <div className="flex items-center space-x-3">
               <div className="p-3 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-2xl border border-emerald-200 dark:border-emerald-500/20">
                 <MessageSquare className="w-6 h-6" />
@@ -387,8 +386,8 @@ export const ProfileSettings: React.FC = () => {
               </div>
             </div>
             <button
-              onClick={() => toast.info('Support chat initiated! Response team notified.')}
-              className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white font-semibold rounded-xl text-xs shadow-lg shadow-emerald-500/20"
+              onClick={() => toast.info('Support team notified!')}
+              className="w-full sm:w-auto px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white font-semibold rounded-xl text-xs shadow-lg shadow-emerald-500/20 text-center"
             >
               Contact Support
             </button>
