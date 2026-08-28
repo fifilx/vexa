@@ -159,3 +159,58 @@
 .animate-slide-up {
   animation: slide-up 0.5s ease-out forwards;
 }
+
+@keyframes car-drive {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-2px) rotate(-0.5deg);
+  }
+  75% {
+    transform: translateY(1.5px) rotate(0.5deg);
+  }
+}
+
+@keyframes road-move {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes speed-streak {
+  0% {
+    transform: translateX(300px);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-150px);
+    opacity: 0;
+  }
+}
+
+.animate-car-drive {
+  animation: car-drive 0.8s ease-in-out infinite;
+}
+
+.animate-road-move {
+  animation: road-move 0.6s linear infinite;
+}
+
+.animate-speed-streak-1 {
+  animation: speed-streak 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-speed-streak-2 {
+  animation: speed-streak 0.9s 0.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-speed-streak-3 {
+  animation: speed-streak 1.4s 0.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}

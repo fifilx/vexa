@@ -10,6 +10,11 @@ import {
 } from '../types/vexa';
 import { supabaseAuth, isSupabaseConfigured } from '../lib/supabase';
 
+export interface AuthResult {
+  success: boolean;
+  error?: string;
+}
+
 interface VexaContextType {
   user: UserProfile | null;
   isAuthenticated: boolean;
@@ -25,8 +30,8 @@ interface VexaContextType {
   isScanModalOpen: boolean;
   
   // Actions
-  login: (email: string, pass: string) => Promise<boolean>;
-  register: (name: string, email: string, phone: string, pass: string) => Promise<boolean>;
+  login: (email: string, pass: string) => Promise<AuthResult>;
+  register: (name: string, email: string, phone: string, pass: string) => Promise<AuthResult>;
   logout: () => void;
   setActiveTab: (tab: string) => void;
   setSelectedVehicleId: (id: string | null) => void;
@@ -158,6 +163,39 @@ export const VexaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [theme]);
 
+  // Restore Supabase session on load if available
+  useEffect(() => {
+    if (isSupabaseConfigured) {
+      supabaseAuth.getSession().then((session) => {
+        if (session?.user) {
+          const sbUser = session.user;
+          setUser((prev) => prev || {
+            id: sbUser.id,
+            name: sbUser.user_metadata?.name || sbUser.email?.split('@')[0] || 'Driver',
+            email: sbUser.email || '',
+            phone: sbUser.user_metadata?.phone || '',
+          });
+        }
+      }).catch(() => {});
+
+      const { data: authListener } = supabaseAuth.onAuthStateChange((_event, session) => {
+        if (session?.user) {
+          const sbUser = session.user;
+          setUser({
+            id: sbUser.id,
+            name: sbUser.user_metadata?.name || sbUser.email?.split('@')[0] || 'Driver',
+            email: sbUser.email || '',
+            phone: sbUser.user_metadata?.phone || '',
+          });
+        }
+      });
+
+      return () => {
+        authListener?.subscription?.unsubscribe();
+      };
+    }
+  }, []);
+
   // Utility to calculate days remaining from actual current date
   const getDaysRemaining = (expiryDateStr: string): number => {
     const today = new Date();
@@ -174,54 +212,80 @@ export const VexaProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return 'active';
   };
 
-  const login = async (email: string, password: string): Promise<boolean> => {
+  const login = async (email: string, password: string): Promise<AuthResult> => {
+    const cleanEmail = email.trim().toLowerCase();
     if (isSupabaseConfigured) {
-      const { data, error } = await supabaseAuth.signIn(email, password);
-      if (error || !data.user) return false;
-      const sbUser = data.user;
-      const newUser: UserProfile = {
-        id: sbUser.id,
-        name: sbUser.user_metadata?.name || email.split('@')[0],
-        email: sbUser.email || email,
-        phone: sbUser.user_metadata?.phone || '',
-      };
-      setUser(newUser);
-      return true;
+      try {
+        const { data, error } = await supabaseAuth.signIn(cleanEmail, password);
+        if (error) {
+          return { success: false, error: error.message || 'Invalid email or password' };
+        }
+        if (!data?.user) {
+          return { success: false, error: 'User account not found' };
+        }
+        const sbUser = data.user;
+        const newUser: UserProfile = {
+          id: sbUser.id,
+          name: sbUser.user_metadata?.name || cleanEmail.split('@')[0],
+          email: sbUser.email || cleanEmail,
+          phone: sbUser.user_metadata?.phone || '',
+        };
+        setUser(newUser);
+        return { success: true };
+      } catch (err: any) {
+        return { success: false, error: err?.message || 'Connection error. Please try again.' };
+      }
     }
     // localStorage fallback
     const newUser: UserProfile = {
       id: 'u_' + Date.now(),
-      name: email.split('@')[0].replace('.', ' ') || 'Driver',
-      email,
+      name: cleanEmail.split('@')[0].replace('.', ' ') || 'Driver',
+      email: cleanEmail,
       phone: '0712345678',
     };
     setUser(newUser);
-    return true;
+    return { success: true };
   };
 
-  const register = async (name: string, email: string, phone: string, password: string): Promise<boolean> => {
+  const register = async (name: string, email: string, phone: string, password: string): Promise<AuthResult> => {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = name.trim();
     if (isSupabaseConfigured) {
-      const { data, error } = await supabaseAuth.signUp(email, password, name, phone);
-      if (error || !data.user) return false;
-      const sbUser = data.user;
-      const newUser: UserProfile = {
-        id: sbUser.id,
-        name,
-        email: sbUser.email || email,
-        phone,
-      };
-      setUser(newUser);
-      return true;
+      try {
+        const { data, error } = await supabaseAuth.signUp(cleanEmail, password, cleanName, phone);
+        if (error) {
+          return { success: false, error: error.message };
+        }
+        if (data?.user) {
+          const sbUser = data.user;
+          // Check if Supabase returned identities: [] which means user already exists in Supabase
+          if (sbUser.identities && sbUser.identities.length === 0) {
+            return { success: false, error: 'An account with this email already exists. Please Sign In instead.' };
+          }
+          const newUser: UserProfile = {
+            id: sbUser.id,
+            name: cleanName || sbUser.user_metadata?.name || cleanEmail.split('@')[0],
+            email: sbUser.email || cleanEmail,
+            phone: phone || sbUser.user_metadata?.phone || '',
+          };
+          setUser(newUser);
+          return { success: true };
+        }
+        return { success: false, error: 'Unable to create account. Please check your details.' };
+      } catch (err: any) {
+        return { success: false, error: err?.message || 'Registration failed' };
+      }
     }
     // localStorage fallback
-    const newUser: UserProfile = { id: 'u_' + Date.now(), name, email, phone };
+    const newUser: UserProfile = { id: 'u_' + Date.now(), name: cleanName, email: cleanEmail, phone };
     setUser(newUser);
-    return true;
+    return { success: true };
   };
 
   const logout = async () => {
     if (isSupabaseConfigured) await supabaseAuth.signOut();
     setUser(null);
+    clearDemoCache();
   };
 
   const toggleTheme = () => {
