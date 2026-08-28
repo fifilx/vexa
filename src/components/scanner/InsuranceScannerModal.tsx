@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useVexa } from '../../context/VexaContext';
 import { OCRResult } from '../../types/vexa';
 import {
@@ -13,7 +13,9 @@ import {
   Edit3,
   ShieldCheck,
   RefreshCw,
-  Smartphone
+  SwitchCamera,
+  AlertTriangle,
+  Image as ImageIcon
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -75,6 +77,13 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
   const [step, setStep] = useState<'capture' | 'processing' | 'confirm'>('capture');
   const [dragActive, setDragActive] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [capturedImagePreview, setCapturedImagePreview] = useState<string | null>(null);
+
+  // Live Camera states
+  const [isCameraActive, setIsCameraActive] = useState(false);
+  const [cameraFacingMode, setCameraFacingMode] = useState<'environment' | 'user'>('environment');
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [isFlashActive, setIsFlashActive] = useState(false);
 
   const [processingStep, setProcessingStep] = useState(0);
   const [extractedDetails, setExtractedDetails] = useState<OCRResult>(() => ({
@@ -85,11 +94,71 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
   const [isEditing, setIsEditing] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  // Stop camera helper
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    setIsCameraActive(false);
+  }, []);
+
+  // Start live camera stream
+  const startCamera = useCallback(async () => {
+    stopCamera();
+    setCameraError(null);
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setCameraError('Camera API is not supported on this browser or connection. You can upload an image file directly.');
+        return;
+      }
+
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: cameraFacingMode },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        },
+        audio: false
+      });
+
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        videoRef.current.play().catch(() => {});
+      }
+      setIsCameraActive(true);
+    } catch (err: any) {
+      console.warn('Camera stream error:', err);
+      if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
+        setCameraError('Camera permission denied. Please allow camera access in your browser settings or upload a photo.');
+      } else {
+        setCameraError('Unable to open live camera. You can upload a photo from your gallery instead.');
+      }
+      setIsCameraActive(false);
+    }
+  }, [cameraFacingMode, stopCamera]);
+
+  // Handle camera activation when in scan mode
+  useEffect(() => {
+    if (isOpen && step === 'capture' && activeMode === 'scan') {
+      startCamera();
+    } else {
+      stopCamera();
+    }
+    return () => {
+      stopCamera();
+    };
+  }, [isOpen, step, activeMode, startCamera, stopCamera]);
 
   if (!isOpen) return null;
 
   const handleStartProcess = (ocrData?: OCRResult) => {
+    stopCamera();
     setStep('processing');
     setProcessingStep(0);
 
@@ -113,13 +182,35 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
     return () => intervals.forEach(clearTimeout);
   };
 
-  const handleCameraCapture = (file: File) => {
-    setUploadedFile(file);
+  // Live Snapshot capture from video frame
+  const handleSnapCamera = () => {
+    if (videoRef.current && isCameraActive) {
+      setIsFlashActive(true);
+      setTimeout(() => setIsFlashActive(false), 200);
+
+      const video = videoRef.current;
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+        setCapturedImagePreview(dataUrl);
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const file = new File([blob], `Vexa_Scan_${Date.now()}.jpg`, { type: 'image/jpeg' });
+            setUploadedFile(file);
+          }
+        }, 'image/jpeg', 0.9);
+      }
+    }
     handleStartProcess();
   };
 
   const handleFileUpload = (file: File) => {
     setUploadedFile(file);
+    setCapturedImagePreview(URL.createObjectURL(file));
     let data = { ...MOCK_OCR_PRESETS.default, policyHolderName: user?.name || '' };
     if (file.name.toLowerCase().includes('subaru')) {
       data = { ...MOCK_OCR_PRESETS.subaru, policyHolderName: user?.name || '' };
@@ -135,6 +226,10 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       handleFileUpload(e.dataTransfer.files[0]);
     }
+  };
+
+  const handleToggleCameraFacing = () => {
+    setCameraFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'));
   };
 
   const handleSaveConfirmedPolicy = () => {
@@ -182,7 +277,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-md p-3 sm:p-4 overflow-y-auto animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-4 overflow-y-auto animate-fadeIn">
       <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden text-slate-900 dark:text-slate-100 my-auto max-h-[92dvh] flex flex-col">
         
         {/* Header */}
@@ -193,11 +288,14 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
             </div>
             <div>
               <h3 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Add Car Insurance</h3>
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Scan or upload to extract expiry date</p>
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Live camera scan or document upload</p>
             </div>
           </div>
           <button
-            onClick={onClose}
+            onClick={() => {
+              stopCamera();
+              onClose();
+            }}
             className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800/60 rounded-full transition-colors"
           >
             <X className="w-4 h-4" />
@@ -219,10 +317,13 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                 }`}
               >
                 <Camera className="w-4 h-4" />
-                <span>📷 Camera Scan</span>
+                <span>📷 Live Camera</span>
               </button>
               <button
-                onClick={() => setActiveMode('upload')}
+                onClick={() => {
+                  stopCamera();
+                  setActiveMode('upload');
+                }}
                 className={`flex items-center justify-center space-x-2 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition-all ${
                   activeMode === 'upload'
                     ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25'
@@ -235,69 +336,141 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
             </div>
           )}
 
-          {/* Hidden Camera Input for Mobile */}
+          {/* Hidden Gallery Input */}
           <input
-            ref={cameraInputRef}
+            ref={galleryInputRef}
             type="file"
             accept="image/*"
-            capture="environment"
             className="hidden"
             onChange={(e) => {
               if (e.target.files && e.target.files[0]) {
-                handleCameraCapture(e.target.files[0]);
+                handleFileUpload(e.target.files[0]);
               }
             }}
           />
 
-          {/* STEP 1: CAPTURE MODE - CAMERA SCANNER */}
+          {/* STEP 1: CAPTURE MODE - LIVE CAMERA SCANNER */}
           {step === 'capture' && activeMode === 'scan' && (
             <div className="space-y-4">
-              <div 
-                onClick={() => cameraInputRef.current?.click()}
-                className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-900 dark:bg-slate-950 border-2 border-dashed border-emerald-500/40 flex flex-col items-center justify-center shadow-inner cursor-pointer group"
-              >
-                <div className="absolute inset-4 border-2 border-emerald-400/60 rounded-xl flex flex-col justify-between p-3 pointer-events-none transition-all group-hover:border-emerald-400">
-                  <div className="flex justify-between">
-                    <div className="w-5 h-5 border-t-4 border-l-4 border-emerald-400 rounded-tl"></div>
-                    <div className="w-5 h-5 border-t-4 border-r-4 border-emerald-400 rounded-tr"></div>
-                  </div>
-                  
-                  <div className="text-center bg-slate-900/80 backdrop-blur-md py-1 px-3 rounded-full self-center border border-emerald-500/30 shadow-lg">
-                    <p className="text-[10px] sm:text-xs font-semibold text-emerald-400 tracking-wide uppercase">
-                      ┌ ALIGN INSURANCE DOCUMENT ┐
-                    </p>
-                  </div>
+              
+              {/* LIVE CAMERA VIEWFINDER */}
+              <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-black border-2 border-dashed border-emerald-500/50 flex flex-col items-center justify-center shadow-inner group">
+                
+                {/* Live Video Feed */}
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+                    isCameraActive ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
 
-                  <div className="flex justify-between">
-                    <div className="w-5 h-5 border-b-4 border-l-4 border-emerald-400 rounded-bl"></div>
-                    <div className="w-5 h-5 border-b-4 border-r-4 border-emerald-400 rounded-br"></div>
-                  </div>
-                </div>
+                {/* Flash Shutter Effect */}
+                {isFlashActive && (
+                  <div className="absolute inset-0 bg-white z-30 animate-ping opacity-90 pointer-events-none" />
+                )}
 
-                <div className="z-10 text-center space-y-2 p-4">
-                  <div className="inline-flex p-3 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mb-1">
-                    <Camera className="w-6 h-6 animate-pulse" />
+                {/* Overlay Laser & Alignment Box */}
+                {isCameraActive ? (
+                  <>
+                    {/* Viewfinder Target Brackets */}
+                    <div className="absolute inset-4 sm:inset-6 border-2 border-emerald-400/70 rounded-xl flex flex-col justify-between p-3 pointer-events-none z-10">
+                      <div className="flex justify-between">
+                        <div className="w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl" />
+                        <div className="w-6 h-6 border-t-4 border-r-4 border-emerald-400 rounded-tr" />
+                      </div>
+                      
+                      <div className="text-center bg-slate-950/70 backdrop-blur-md py-1 px-3 rounded-full self-center border border-emerald-500/40 shadow-lg">
+                        <p className="text-[10px] sm:text-xs font-bold text-emerald-300 tracking-wider uppercase">
+                          ┌ ALIGN STICKER / POLICY HERE ┐
+                        </p>
+                      </div>
+
+                      <div className="flex justify-between">
+                        <div className="w-6 h-6 border-b-4 border-l-4 border-emerald-400 rounded-bl" />
+                        <div className="w-6 h-6 border-b-4 border-r-4 border-emerald-400 rounded-br" />
+                      </div>
+                    </div>
+
+                    {/* Animated Scanning Laser Line */}
+                    <div className="absolute inset-x-6 top-1/3 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_15px_#10b981] animate-pulse z-10" />
+
+                    {/* Flip Camera Button (if available) */}
+                    <button
+                      type="button"
+                      onClick={handleToggleCameraFacing}
+                      className="absolute top-3 right-3 z-20 p-2 rounded-full bg-slate-950/70 text-white border border-slate-700 hover:bg-slate-900 transition-colors"
+                      title="Switch Camera"
+                    >
+                      <SwitchCamera className="w-4 h-4" />
+                    </button>
+                  </>
+                ) : (
+                  <div className="z-10 text-center space-y-2 p-4 text-white">
+                    {cameraError ? (
+                      <div className="space-y-2 max-w-xs mx-auto">
+                        <AlertTriangle className="w-8 h-8 text-amber-400 mx-auto" />
+                        <p className="text-xs text-amber-200">{cameraError}</p>
+                        <div className="flex flex-col sm:flex-row gap-2 pt-2 justify-center">
+                          <button
+                            type="button"
+                            onClick={() => startCamera()}
+                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold"
+                          >
+                            Retry Camera
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => galleryInputRef.current?.click()}
+                            className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold"
+                          >
+                            Choose Photo
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="inline-flex p-3 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 mb-1">
+                          <Camera className="w-7 h-7 animate-pulse" />
+                        </div>
+                        <p className="text-xs sm:text-sm font-medium">Opening live camera viewfinder...</p>
+                        <p className="text-[11px] text-slate-400">Please allow camera permissions if prompted</p>
+                      </>
+                    )}
                   </div>
-                  <p className="text-xs sm:text-sm font-medium text-slate-100">Tap to open phone camera & scan sticker</p>
-                  <p className="text-[11px] text-slate-400">Supports vehicle stickers & policy documents</p>
-                </div>
+                )}
               </div>
 
+              {/* Shutter / Capture Actions */}
               <div className="flex flex-col sm:flex-row items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => cameraInputRef.current?.click()}
-                  className="w-full flex items-center justify-center space-x-2 py-3 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 text-white font-semibold rounded-2xl shadow-xl shadow-emerald-500/25 transition-all text-xs sm:text-sm"
-                >
-                  <Smartphone className="w-4 h-4" />
-                  <span>Take Photo with Camera</span>
-                </button>
+                {isCameraActive ? (
+                  <button
+                    type="button"
+                    onClick={handleSnapCamera}
+                    className="w-full flex items-center justify-center space-x-2 py-3.5 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 text-white font-bold rounded-2xl shadow-xl shadow-emerald-500/30 transition-all text-sm transform active:scale-95"
+                  >
+                    <div className="w-4 h-4 rounded-full bg-white animate-pulse" />
+                    <span>● Snap Photo & Extract Details</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => galleryInputRef.current?.click()}
+                    className="w-full flex items-center justify-center space-x-2 py-3 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 text-white font-semibold rounded-2xl shadow-xl shadow-emerald-500/25 transition-all text-xs sm:text-sm"
+                  >
+                    <ImageIcon className="w-4 h-4" />
+                    <span>Select Photo from Gallery</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => handleStartProcess()}
                   className="w-full sm:w-auto px-4 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-2xl text-xs transition-colors"
                 >
-                  Simulate Demo Scan
+                  Demo Scan
                 </button>
               </div>
             </div>
@@ -346,6 +519,13 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
           {/* STEP 2: ANIMATED DOCUMENT PROCESSING */}
           {step === 'processing' && (
             <div className="py-8 space-y-5 text-center">
+              {capturedImagePreview && (
+                <div className="w-24 h-24 mx-auto rounded-2xl overflow-hidden border-2 border-emerald-500 shadow-lg mb-2 relative">
+                  <img src={capturedImagePreview} alt="Scanned Document" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-emerald-500/20 animate-pulse" />
+                </div>
+              )}
+
               <div className="relative inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 mb-1">
                 <RefreshCw className="w-8 h-8 animate-spin text-emerald-500" />
                 <Sparkles className="w-4 h-4 text-amber-500 absolute top-2 right-2 animate-ping" />
@@ -361,7 +541,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                   {processingStep >= 1 ? (
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   ) : (
-                    <div className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-700 shrink-0"></div>
+                    <div className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-700 shrink-0" />
                   )}
                   <span className={processingStep >= 1 ? 'text-slate-900 dark:text-slate-200 font-medium' : 'text-slate-400'}>
                     Reading document ✓
@@ -372,7 +552,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                   {processingStep >= 2 ? (
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   ) : (
-                    <div className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-700 shrink-0"></div>
+                    <div className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-700 shrink-0" />
                   )}
                   <span className={processingStep >= 2 ? 'text-slate-900 dark:text-slate-200 font-medium' : 'text-slate-400'}>
                     Extracting policy number ✓
@@ -383,7 +563,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                   {processingStep >= 3 ? (
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   ) : (
-                    <div className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-700 shrink-0"></div>
+                    <div className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-700 shrink-0" />
                   )}
                   <span className={processingStep >= 3 ? 'text-slate-900 dark:text-slate-200 font-medium' : 'text-slate-400'}>
                     Identifying vehicle registration ✓
@@ -394,7 +574,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                   {processingStep >= 4 ? (
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   ) : (
-                    <div className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-700 shrink-0"></div>
+                    <div className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-700 shrink-0" />
                   )}
                   <span className={processingStep >= 4 ? 'text-slate-900 dark:text-slate-200 font-medium' : 'text-slate-400'}>
                     Extracting expiry date ✓
@@ -412,7 +592,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                 <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <div className="text-xs text-amber-900 dark:text-amber-200">
                   <span className="font-bold block">Review Extracted Details</span>
-                  Tap "Edit Details" if anything needs adjusting before saving.
+                  Tap "Edit" if anything needs adjusting before saving.
                 </div>
               </div>
 
