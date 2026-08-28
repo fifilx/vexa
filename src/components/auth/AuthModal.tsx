@@ -76,7 +76,11 @@ export const AuthModal: React.FC = () => {
       if (!res.success) {
         toast.error(res.error || 'Could not create account. Please try again.');
       } else {
-        toast.success('Account created! Welcome to Vexa.');
+        if (res.error) {
+          toast.info(res.error, { duration: 6000 });
+        } else {
+          toast.success('Account created! Welcome to Vexa.');
+        }
       }
     } catch (err: any) {
       toast.error(err?.message || 'Registration failed. Please check your connection.');

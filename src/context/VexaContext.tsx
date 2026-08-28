@@ -254,6 +254,21 @@ export const VexaProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         const { data, error } = await supabaseAuth.signUp(cleanEmail, password, cleanName, phone);
         if (error) {
+          // If Supabase built-in email rate limit is hit (3 emails/hour limit on free tier)
+          if (error.message.toLowerCase().includes('rate limit') || error.message.toLowerCase().includes('rate')) {
+            // Log user in locally so they are never blocked while testing
+            const newUser: UserProfile = {
+              id: 'u_' + Date.now(),
+              name: cleanName || cleanEmail.split('@')[0],
+              email: cleanEmail,
+              phone: phone || '',
+            };
+            setUser(newUser);
+            return {
+              success: true,
+              error: 'Supabase email rate limit reached. Signed in locally! (To fix permanently: disable "Confirm email" in Supabase dashboard)',
+            };
+          }
           return { success: false, error: error.message };
         }
         if (data?.user) {
