@@ -72,7 +72,7 @@ const MOCK_OCR_PRESETS: Record<string, OCRResult> = {
 };
 
 export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSuccess, preselectedVehicleId }) => {
-  const { user, vehicles, addVehicle, addInsurancePolicy, setActiveTab, setSelectedVehicleId } = useVexa();
+  const { user, vehicles, addVehicle, addInsurancePolicy, setActiveTab, setSelectedVehicleId, t } = useVexa();
   const [activeMode, setActiveMode] = useState<'scan' | 'upload'>('scan');
   const [step, setStep] = useState<'capture' | 'processing' | 'confirm'>('capture');
   const [dragActive, setDragActive] = useState(false);
@@ -266,7 +266,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
       documentSize: uploadedFile ? `${(uploadedFile.size / 1024 / 1024).toFixed(1)} MB` : '1.4 MB'
     });
 
-    toast.success('Insurance policy successfully added!', {
+    toast.success(t.policyAddedSuccess, {
       description: `${extractedDetails.vehicleMakeModel} (${extractedDetails.vehicleRegistration}) is now tracked.`
     });
 
@@ -287,8 +287,8 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Add Car Insurance</h3>
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Live camera scan or document upload</p>
+              <h3 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white">{t.addCarInsuranceTitle}</h3>
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">{t.scanOrUploadSub}</p>
             </div>
           </div>
           <button
@@ -317,7 +317,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                 }`}
               >
                 <Camera className="w-4 h-4" />
-                <span>📷 Live Camera</span>
+                <span>{t.liveCameraTab}</span>
               </button>
               <button
                 onClick={() => {
@@ -331,7 +331,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                 }`}
               >
                 <Upload className="w-4 h-4" />
-                <span>📁 Upload File</span>
+                <span>{t.uploadFileTab}</span>
               </button>
             </div>
           )}
@@ -384,7 +384,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                       
                       <div className="text-center bg-slate-950/70 backdrop-blur-md py-1 px-3 rounded-full self-center border border-emerald-500/40 shadow-lg">
                         <p className="text-[10px] sm:text-xs font-bold text-emerald-300 tracking-wider uppercase">
-                          ┌ ALIGN STICKER / POLICY HERE ┐
+                          {t.alignDocumentPrompt}
                         </p>
                       </div>
 
@@ -452,7 +452,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                     className="w-full flex items-center justify-center space-x-2 py-3.5 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 text-white font-bold rounded-2xl shadow-xl shadow-emerald-500/30 transition-all text-sm transform active:scale-95"
                   >
                     <div className="w-4 h-4 rounded-full bg-white animate-pulse" />
-                    <span>● Snap Photo & Extract Details</span>
+                    <span>{t.snapPhotoBtn}</span>
                   </button>
                 ) : (
                   <button
@@ -461,7 +461,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                     className="w-full flex items-center justify-center space-x-2 py-3 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 text-white font-semibold rounded-2xl shadow-xl shadow-emerald-500/25 transition-all text-xs sm:text-sm"
                   >
                     <ImageIcon className="w-4 h-4" />
-                    <span>Select Photo from Gallery</span>
+                    <span>{t.selectGalleryBtn}</span>
                   </button>
                 )}
 
@@ -470,7 +470,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                   onClick={() => handleStartProcess()}
                   className="w-full sm:w-auto px-4 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-2xl text-xs transition-colors"
                 >
-                  Demo Scan
+                  {t.demoScanBtn}
                 </button>
               </div>
             </div>
@@ -505,12 +505,12 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                 <div className="p-3 bg-emerald-50 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 rounded-2xl mb-2 border border-emerald-100 dark:border-slate-700">
                   <Upload className="w-6 h-6" />
                 </div>
-                <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white mb-1">Click or tap to choose file</h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Supports PDF, JPG, JPEG, PNG (Max 15MB)</p>
+                <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white mb-1">{t.clickOrDragFile}</h4>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-2">{t.fileSupportHint}</p>
 
                 <div className="inline-flex items-center space-x-1.5 px-3 py-1 bg-white dark:bg-slate-800/80 rounded-full text-[10px] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shadow-sm">
                   <FileText className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                  <span>Auto-detects policy # & expiry date</span>
+                  <span>{t.autoDetectHint}</span>
                 </div>
               </div>
             </div>
@@ -532,8 +532,8 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
               </div>
 
               <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Analyzing document...</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Extracting vehicle registration & expiry dates</p>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">{t.analyzingDocTitle}</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t.analyzingDocSub}</p>
               </div>
 
               <div className="max-w-xs mx-auto text-left space-y-2.5 bg-slate-50 dark:bg-slate-950/80 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
@@ -544,7 +544,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                     <div className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-700 shrink-0" />
                   )}
                   <span className={processingStep >= 1 ? 'text-slate-900 dark:text-slate-200 font-medium' : 'text-slate-400'}>
-                    Reading document ✓
+                    {t.readingDoc}
                   </span>
                 </div>
 
@@ -555,7 +555,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                     <div className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-700 shrink-0" />
                   )}
                   <span className={processingStep >= 2 ? 'text-slate-900 dark:text-slate-200 font-medium' : 'text-slate-400'}>
-                    Extracting policy number ✓
+                    {t.extractingPolicyNum}
                   </span>
                 </div>
 
@@ -566,7 +566,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                     <div className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-700 shrink-0" />
                   )}
                   <span className={processingStep >= 3 ? 'text-slate-900 dark:text-slate-200 font-medium' : 'text-slate-400'}>
-                    Identifying vehicle registration ✓
+                    {t.identifyingReg}
                   </span>
                 </div>
 
@@ -577,7 +577,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                     <div className="w-4 h-4 rounded-full border-2 border-slate-300 dark:border-slate-700 shrink-0" />
                   )}
                   <span className={processingStep >= 4 ? 'text-slate-900 dark:text-slate-200 font-medium' : 'text-slate-400'}>
-                    Extracting expiry date ✓
+                    {t.extractingExpiry}
                   </span>
                 </div>
               </div>
@@ -591,21 +591,21 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
               <div className="p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-2xl flex items-start space-x-2.5">
                 <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <div className="text-xs text-amber-900 dark:text-amber-200">
-                  <span className="font-bold block">Review Extracted Details</span>
-                  Tap "Edit" if anything needs adjusting before saving.
+                  <span className="font-bold block">{t.reviewExtractedTitle}</span>
+                  {t.reviewExtractedSub}
                 </div>
               </div>
 
               <div className="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1.5">
                 <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  Assign to Vehicle
+                  {t.assignToVehicle}
                 </label>
                 <select
                   value={selectedVehicleTarget}
                   onChange={(e) => setSelectedVehicleTarget(e.target.value)}
                   className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                 >
-                  <option value="new">+ Create New Vehicle ({extractedDetails.vehicleMakeModel})</option>
+                  <option value="new">{t.createNewVehicleOpt.replace('{name}', extractedDetails.vehicleMakeModel)}</option>
                   {vehicles.map((v) => (
                     <option key={v.id} value={v.id}>
                       🚗 {v.make} {v.model} ({v.registrationNumber})
@@ -619,7 +619,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                   <div className="flex items-center space-x-2">
                     <FileCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                      Policy Details
+                      {t.policyDetailsSummary}
                     </span>
                   </div>
                   <button
@@ -627,13 +627,13 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                     className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-semibold flex items-center space-x-1"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
-                    <span>{isEditing ? 'Done' : 'Edit'}</span>
+                    <span>{isEditing ? t.doneEdit : t.editDetails}</span>
                   </button>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block mb-0.5">Vehicle</label>
+                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block mb-0.5">{t.navVehicles}</label>
                     {isEditing ? (
                       <input
                         type="text"
@@ -647,7 +647,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block mb-0.5">Registration</label>
+                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block mb-0.5">{t.registrationNumberLabel}</label>
                     {isEditing ? (
                       <input
                         type="text"
@@ -661,7 +661,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block mb-0.5">Insurance Provider</label>
+                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block mb-0.5">{t.insuranceProvider}</label>
                     {isEditing ? (
                       <input
                         type="text"
@@ -675,7 +675,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block mb-0.5">Policy Number</label>
+                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block mb-0.5">{t.policyNumberLabel}</label>
                     {isEditing ? (
                       <input
                         type="text"
@@ -689,7 +689,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block mb-0.5">Start Date</label>
+                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block mb-0.5">{t.startDateLabel}</label>
                     {isEditing ? (
                       <input
                         type="date"
@@ -703,7 +703,7 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block mb-0.5">Expiry Date 📅</label>
+                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block mb-0.5">{t.expiryDateLabel}</label>
                     {isEditing ? (
                       <input
                         type="date"
@@ -725,14 +725,14 @@ export const InsuranceScannerModal: React.FC<Props> = ({ isOpen, onClose, onSucc
                   className="w-full sm:flex-1 flex items-center justify-center space-x-2 py-3 px-5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 text-white font-semibold rounded-2xl shadow-xl shadow-emerald-500/25 transition-all text-xs sm:text-sm"
                 >
                   <ShieldCheck className="w-4 h-4" />
-                  <span>✓ Save & Track Policy</span>
+                  <span>{t.saveAndTrackBtn}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsEditing(true)}
                   className="w-full sm:w-auto px-4 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-2xl text-xs transition-colors"
                 >
-                  Edit
+                  {t.editDetails}
                 </button>
               </div>
 

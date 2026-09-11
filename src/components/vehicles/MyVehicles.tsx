@@ -18,6 +18,7 @@ interface Props {
 export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
   const {
     vehicles,
+    user,
     addVehicle,
     addInsurancePolicy,
     deleteVehicle,
@@ -25,7 +26,8 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
     setIsScanModalOpen,
     getCurrentPolicyForVehicle,
     getDaysRemaining,
-    calculateStatus
+    calculateStatus,
+    t
   } = useVexa();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -57,7 +59,7 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
   const handleCreateVehicle = (e: React.FormEvent) => {
     e.preventDefault();
     if (!regNumber || !make || !model) {
-      toast.error('Please enter registration, make, and model');
+      toast.error(t.fillRequiredFields);
       return;
     }
 
@@ -76,7 +78,7 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
         policyNumber: policyNum,
         startDate: new Date().toISOString().split('T')[0],
         expiryDate: expiryDate || '2027-08-31',
-        policyHolderName: 'Fiona Mbae',
+        policyHolderName: user?.name || 'Driver',
         coverageType: 'Comprehensive Insurance'
       });
     }
@@ -98,10 +100,10 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            My Vehicles ({vehicles.length})
+            {t.myVehiclesTitle} ({vehicles.length})
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Registered vehicles in your Vexa account
+            {t.myVehiclesSub}
           </p>
         </div>
 
@@ -110,7 +112,7 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
           className="inline-flex items-center justify-center space-x-2 px-5 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold rounded-2xl shadow-xl shadow-emerald-500/20 transition-all text-xs sm:text-sm"
         >
           <Plus className="w-4 h-4" />
-          <span>+ Add Vehicle</span>
+          <span>{t.addVehicleBtn}</span>
         </button>
       </div>
 
@@ -136,7 +138,7 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                     <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">
                       {vehicle.make} {vehicle.model}
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Year: {vehicle.year} {vehicle.nickname ? `• "${vehicle.nickname}"` : ''}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t.year}: {vehicle.year} {vehicle.nickname ? `• "${vehicle.nickname}"` : ''}</p>
                   </div>
                 </div>
 
@@ -146,9 +148,12 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                   </span>
                   <button
                     onClick={() => {
-                      if (confirm(`Remove ${vehicle.make} ${vehicle.model} (${vehicle.registrationNumber})?`)) {
+                      const confirmPrompt = t.removeVehicleConfirm
+                        .replace('{name}', `${vehicle.make} ${vehicle.model}`)
+                        .replace('{reg}', vehicle.registrationNumber);
+                      if (confirm(confirmPrompt)) {
                         deleteVehicle(vehicle.id);
-                        toast.info('Vehicle removed');
+                        toast.info(t.vehicleRemoved);
                       }
                     }}
                     className="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
@@ -164,41 +169,41 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                 <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                      Current Insurance
+                      {t.currentInsurance}
                     </span>
 
                     {status === 'active' && (
                       <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                        🟢 Active
+                        {t.statusActive}
                       </span>
                     )}
                     {status === 'expiring_soon' && (
                       <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                        🟠 Expiring Soon
+                        {t.statusExpiringSoon}
                       </span>
                     )}
                     {status === 'expired' && (
                       <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
-                        🔴 Expired
+                        {t.statusExpired}
                       </span>
                     )}
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <div>
-                      <span className="text-slate-500 dark:text-slate-400 block">Provider:</span>
+                      <span className="text-slate-500 dark:text-slate-400 block">{t.provider}:</span>
                       <span className="font-semibold text-slate-900 dark:text-slate-200">{policy.provider}</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 dark:text-slate-400 block">Policy Number:</span>
+                      <span className="text-slate-500 dark:text-slate-400 block">{t.policyNumberLabel}:</span>
                       <span className="font-mono text-slate-700 dark:text-slate-300">{policy.policyNumber}</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 dark:text-slate-400 block">Start Date:</span>
+                      <span className="text-slate-500 dark:text-slate-400 block">{t.startDateLabel}:</span>
                       <span className="text-slate-700 dark:text-slate-300">{policy.startDate}</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 dark:text-slate-400 block">Expiry Date:</span>
+                      <span className="text-slate-500 dark:text-slate-400 block">{t.expiryDateLabel}:</span>
                       <span className={`font-semibold ${days <= 7 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                         {policy.expiryDate}
                       </span>
@@ -207,12 +212,12 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                 </div>
               ) : (
                 <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 text-center space-y-2">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">No active insurance certificate attached</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t.noActivePolicy}</p>
                   <button
                     onClick={() => setIsScanModalOpen(true)}
                     className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline"
                   >
-                    + Scan / Attach Insurance
+                    {t.scanAttachInsurance}
                   </button>
                 </div>
               )}
@@ -224,7 +229,7 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                   className="text-xs text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 font-medium flex items-center space-x-1"
                 >
                   <FilePlus className="w-3.5 h-3.5" />
-                  <span>Update Policy</span>
+                  <span>{t.updatePolicy}</span>
                 </button>
 
                 <button
@@ -232,7 +237,7 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                   className="inline-flex items-center space-x-1 px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 transition-colors"
                 >
                   <Eye className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span>View Details</span>
+                  <span>{t.viewDetails}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -252,7 +257,7 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                 <div className="p-2.5 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-2xl border border-emerald-200 dark:border-emerald-500/20">
                   <Car className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Add New Vehicle</h3>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t.addNewVehicleModalTitle}</h3>
               </div>
               <button
                 onClick={() => setIsAddModalOpen(false)}
@@ -265,7 +270,7 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
             <form onSubmit={handleCreateVehicle} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                  Registration Number *
+                  {t.registrationNumberLabel}
                 </label>
                 <input
                   type="text"
@@ -279,7 +284,7 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Make *</label>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t.makeLabel}</label>
                   <input
                     type="text"
                     required
@@ -291,7 +296,7 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Model *</label>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t.modelLabel}</label>
                   <input
                     type="text"
                     required
@@ -305,7 +310,7 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Year</label>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t.yearLabel}</label>
                   <input
                     type="number"
                     value={year}
@@ -315,7 +320,7 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Optional Nickname</label>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{t.nicknameLabel}</label>
                   <input
                     type="text"
                     placeholder="e.g. Family Car"
@@ -335,14 +340,14 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                     onChange={(e) => setAttachPolicy(e.target.checked)}
                     className="rounded text-emerald-500 focus:ring-emerald-500"
                   />
-                  <span>Attach Insurance Policy Details Now</span>
+                  <span>{t.attachPolicyNow}</span>
                 </label>
               </div>
 
               {attachPolicy && (
                 <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
                   <div>
-                    <label className="text-slate-500 dark:text-slate-400 block mb-1">Provider</label>
+                    <label className="text-slate-500 dark:text-slate-400 block mb-1">{t.provider}</label>
                     <input
                       type="text"
                       value={provider}
@@ -351,7 +356,7 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                     />
                   </div>
                   <div>
-                    <label className="text-slate-500 dark:text-slate-400 block mb-1">Policy Number</label>
+                    <label className="text-slate-500 dark:text-slate-400 block mb-1">{t.policyNumberLabel}</label>
                     <input
                       type="text"
                       placeholder="POL123456"
@@ -361,7 +366,7 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                     />
                   </div>
                   <div>
-                    <label className="text-slate-500 dark:text-slate-400 block mb-1">Expiry Date 📅</label>
+                    <label className="text-slate-500 dark:text-slate-400 block mb-1">{t.expiryDateLabel}</label>
                     <input
                       type="date"
                       value={expiryDate}
@@ -378,14 +383,14 @@ export const MyVehicles: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                   onClick={() => setIsAddModalOpen(false)}
                   className="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl"
                 >
-                  Cancel
+                  {t.cancel}
                 </button>
 
                 <button
                   type="submit"
                   className="px-6 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 text-white text-xs font-semibold rounded-xl shadow-lg shadow-emerald-500/20"
                 >
-                  Save Vehicle
+                  {t.saveVehicle}
                 </button>
               </div>
             </form>

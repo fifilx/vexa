@@ -23,7 +23,9 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
     setIsScanModalOpen,
     getDaysRemaining,
     calculateStatus,
-    getCurrentPolicyForVehicle
+    getCurrentPolicyForVehicle,
+    t,
+    language
   } = useVexa();
 
   // Filter vehicles based on search query
@@ -45,6 +47,11 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
   const primaryDays = primaryPolicy ? getDaysRemaining(primaryPolicy.expiryDate) : 0;
   const primaryStatus = primaryPolicy ? calculateStatus(primaryPolicy.expiryDate) : 'active';
 
+  const userName = user?.name ? user.name.split(' ')[0] : 'Driver';
+  const greeting = t.helloUser.replace('{name}', userName);
+
+  const dateLocale = language === 'sw' ? 'sw-KE' : language === 'fr' ? 'fr-FR' : 'en-GB';
+
   return (
     <div className="space-y-8 animate-fadeIn max-w-6xl mx-auto">
       
@@ -53,14 +60,14 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
         <div>
           <div className="flex items-center space-x-2">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
-              Hello, {user?.name.split(' ')[0] || 'Driver'} 👋
+              {greeting}
             </h1>
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              Vexa Protected
+              {t.vexaProtected}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Keep track of your car insurance policies and expiry dates in one place.
+            {t.dashboardSubheader}
           </p>
         </div>
 
@@ -70,7 +77,7 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
           className="inline-flex items-center justify-center space-x-2 px-5 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold rounded-2xl shadow-xl shadow-emerald-500/20 transition-all transform active:scale-95 text-xs sm:text-sm self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
-          <span>+ Add Insurance</span>
+          <span>+ {t.addInsurance}</span>
         </button>
       </div>
 
@@ -109,19 +116,19 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                 {primaryStatus === 'active' && (
                   <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>🟢 Active</span>
+                    <span>{t.statusActive}</span>
                   </span>
                 )}
                 {primaryStatus === 'expiring_soon' && (
                   <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/30">
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                    <span>🟠 Expiring Soon</span>
+                    <span>{t.statusExpiringSoon}</span>
                   </span>
                 )}
                 {primaryStatus === 'expired' && (
                   <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/30">
                     <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                    <span>🔴 Expired</span>
+                    <span>{t.statusExpired}</span>
                   </span>
                 )}
               </div>
@@ -131,7 +138,7 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80 backdrop-blur-md">
               <div className="space-y-1">
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                  Insurance Expires In
+                  {t.insuranceExpiresIn}
                 </span>
                 <div className="flex items-baseline space-x-2">
                   {primaryDays >= 0 ? (
@@ -141,11 +148,11 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                       }`}>
                         {primaryDays}
                       </span>
-                      <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">days</span>
+                      <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">{t.days}</span>
                     </>
                   ) : (
                     <span className="text-2xl sm:text-3xl font-black text-rose-600 dark:text-rose-400">
-                      Expired {Math.abs(primaryDays)} days ago
+                      {t.expiredDaysAgo.replace('{days}', Math.abs(primaryDays).toString())}
                     </span>
                   )}
                 </div>
@@ -153,12 +160,12 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
 
               <div className="space-y-1 sm:border-l sm:border-slate-200 dark:sm:border-slate-800 sm:pl-6">
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                  Policy Expiry Date
+                  {t.policyExpiryDate}
                 </span>
                 <div className="flex items-center space-x-2 text-slate-900 dark:text-slate-100">
                   <Calendar className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                   <span className="text-lg font-bold">
-                    📅 {new Date(primaryPolicy.expiryDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                    📅 {new Date(primaryPolicy.expiryDate).toLocaleDateString(dateLocale, { day: 'numeric', month: 'long', year: 'numeric' })}
                   </span>
                 </div>
               </div>
@@ -167,7 +174,7 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
             {/* Bottom Row Actions */}
             <div className="flex items-center justify-between pt-2">
               <div className="text-xs text-slate-500 dark:text-slate-400">
-                Policy #: <span className="font-mono font-bold text-slate-900 dark:text-slate-200">{primaryPolicy.policyNumber}</span>
+                {t.policyNumberLabel}: <span className="font-mono font-bold text-slate-900 dark:text-slate-200">{primaryPolicy.policyNumber}</span>
               </div>
 
               <button
@@ -175,7 +182,7 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                 className="inline-flex items-center space-x-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 transition-colors"
               >
                 <Eye className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>View Insurance Details</span>
+                <span>{t.viewInsuranceDetails}</span>
                 <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
               </button>
             </div>
@@ -185,13 +192,13 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
       ) : (
         <div className="p-8 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl space-y-3 shadow-sm">
           <Car className="w-10 h-10 text-slate-400 mx-auto" />
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white">No Vehicles Registered Yet</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Add your first vehicle and upload your insurance certificate to start tracking.</p>
+          <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t.noVehiclesTitle}</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{t.noVehiclesSub}</p>
           <button
             onClick={() => setIsScanModalOpen(true)}
             className="px-5 py-2.5 bg-emerald-500 text-white rounded-xl text-xs font-semibold"
           >
-            + Add Vehicle Insurance
+            {t.addFirstVehicle}
           </button>
         </div>
       )}
@@ -199,7 +206,7 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
       {/* 3. QUICK ACTIONS GRID */}
       <div className="space-y-3">
         <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-          Quick Actions
+          {t.quickActions}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           
@@ -211,8 +218,8 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
               <Plus className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white">Add Insurance</h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Register new vehicle policy</p>
+              <h4 className="font-bold text-sm text-slate-900 dark:text-white">{t.addInsurance}</h4>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">{t.myVehiclesSub}</p>
             </div>
           </button>
 
@@ -224,8 +231,8 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
               <Camera className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white">Scan Document</h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Scan policy with camera OCR</p>
+              <h4 className="font-bold text-sm text-slate-900 dark:text-white">{t.scanDocument}</h4>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">{t.scanPolicyCamera}</p>
             </div>
           </button>
 
@@ -237,8 +244,8 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
               <Upload className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white">Upload Document</h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">PDF, JPG, JPEG, PNG support</p>
+              <h4 className="font-bold text-sm text-slate-900 dark:text-white">{t.uploadDocument}</h4>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">{t.uploadFormatSupport}</p>
             </div>
           </button>
 
@@ -249,9 +256,9 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-            All Registered Vehicles ({filteredVehicles.length})
+            {t.allRegisteredVehicles} ({filteredVehicles.length})
           </h3>
-          <span className="text-xs text-slate-500 dark:text-slate-400">Sorted by expiry date</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">{t.sortedByExpiry}</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -280,17 +287,17 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                   {/* Status Indicator */}
                   {status === 'active' && (
                     <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                      🟢 Expires in {days} days
+                      {t.expiresInDays.replace('{days}', days.toString())}
                     </span>
                   )}
                   {status === 'expiring_soon' && (
                     <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 animate-pulse">
-                      🟠 Expires in {days} days
+                      {t.expiresInDays.replace('{days}', days.toString())}
                     </span>
                   )}
                   {status === 'expired' && (
                     <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
-                      🔴 Expired
+                      {t.statusExpired}
                     </span>
                   )}
                 </div>
@@ -300,16 +307,16 @@ export const HomeDashboard: React.FC<Props> = ({ onOpenPolicyDetail }) => {
                   <div className="p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 rounded-xl flex items-center justify-between text-xs text-rose-800 dark:text-rose-300">
                     <div className="flex items-center space-x-2">
                       <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-                      <span>🚨 Insurance Expired on {pol?.expiryDate}</span>
+                      <span>{t.insuranceExpiredOn.replace('{date}', pol?.expiryDate || '')}</span>
                     </div>
-                    <span className="font-bold underline text-rose-900 dark:text-white">Renew</span>
+                    <span className="font-bold underline text-rose-900 dark:text-white">{t.renew}</span>
                   </div>
                 )}
 
                 <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800/60">
-                  <span>Provider: <strong className="text-slate-800 dark:text-slate-200">{pol?.provider || 'N/A'}</strong></span>
+                  <span>{t.provider}: <strong className="text-slate-800 dark:text-slate-200">{pol?.provider || 'N/A'}</strong></span>
                   <span className="text-emerald-600 dark:text-emerald-400 font-medium group-hover:translate-x-1 transition-transform inline-flex items-center">
-                    Details <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
+                    {t.details} <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
                   </span>
                 </div>
               </div>

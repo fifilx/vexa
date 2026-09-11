@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useVexa } from '../../context/VexaContext';
 import {
-  Calendar,
   FileText,
   Download,
   Eye,
@@ -25,7 +24,8 @@ export const PolicyDetailModal: React.FC<Props> = ({ vehicleId, onClose }) => {
     getCurrentPolicyForVehicle,
     getDaysRemaining,
     calculateStatus,
-    setIsScanModalOpen
+    setIsScanModalOpen,
+    t
   } = useVexa();
 
   const [previewDocUrl, setPreviewDocUrl] = useState<string | null>(null);
@@ -42,7 +42,7 @@ export const PolicyDetailModal: React.FC<Props> = ({ vehicleId, onClose }) => {
   const status = currentPolicy ? calculateStatus(currentPolicy.expiryDate) : 'expired';
 
   const handleDownloadCertificate = () => {
-    toast.success(`Downloading insurance certificate for ${vehicle.registrationNumber}...`);
+    toast.success(`${t.downloadingDoc.replace('{title}', vehicle.registrationNumber)}...`);
     const content = `VEXA CAR INSURANCE CERTIFICATE
 -------------------------------------
 Vehicle: ${vehicle.make} ${vehicle.model}
@@ -52,7 +52,7 @@ Policy #: ${currentPolicy?.policyNumber || 'POL123456'}
 Start Date: ${currentPolicy?.startDate || '2025-09-01'}
 Expiry Date: ${currentPolicy?.expiryDate || '2026-08-31'}
 Status: ${status.toUpperCase()}
-Policy Holder: ${currentPolicy?.policyHolderName || 'Fiona Mbae'}
+Policy Holder: ${currentPolicy?.policyHolderName || 'Driver'}
 -------------------------------------
 Verified by Vexa Car Insurance Tracker`;
 
@@ -104,9 +104,9 @@ Verified by Vexa Car Insurance Tracker`;
               <div className="flex items-center space-x-3 text-rose-800 dark:text-rose-300">
                 <AlertTriangle className="w-6 h-6 text-rose-600 dark:text-rose-400 shrink-0" />
                 <div>
-                  <h4 className="font-bold text-sm text-rose-900 dark:text-rose-200">🚨 Your insurance has expired!</h4>
+                  <h4 className="font-bold text-sm text-rose-900 dark:text-rose-200">{t.insuranceExpiredBannerTitle}</h4>
                   <p className="text-xs text-rose-700 dark:text-rose-300/90">
-                    Expired on {currentPolicy?.expiryDate}. Renew your cover now to stay legally protected on the road.
+                    {t.insuranceExpiredBannerSub.replace('{date}', currentPolicy?.expiryDate || '')}
                   </p>
                 </div>
               </div>
@@ -119,7 +119,7 @@ Verified by Vexa Car Insurance Tracker`;
                 className="w-full flex items-center justify-center space-x-2 py-3 bg-gradient-to-r from-rose-500 to-amber-600 hover:from-rose-400 text-white font-semibold text-xs rounded-xl shadow-lg"
               >
                 <Upload className="w-4 h-4" />
-                <span>Upload New Insurance Certificate</span>
+                <span>{t.uploadNewCertBtn}</span>
               </button>
             </div>
           )}
@@ -128,22 +128,22 @@ Verified by Vexa Car Insurance Tracker`;
           <div className="bg-slate-50 dark:bg-slate-950 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                Insurance Status
+                {t.insuranceStatus}
               </span>
 
               {status === 'active' && (
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
-                  🟢 ACTIVE ({daysRemaining} days remaining)
+                  {t.activeStatusBadge.replace('{days}', daysRemaining.toString())}
                 </span>
               )}
               {status === 'expiring_soon' && (
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/30">
-                  🟠 EXPIRING SOON ({daysRemaining} days remaining)
+                  {t.expiringStatusBadge.replace('{days}', daysRemaining.toString())}
                 </span>
               )}
               {status === 'expired' && (
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/30">
-                  🔴 EXPIRED ({Math.abs(daysRemaining)} days ago)
+                  {t.expiredStatusBadge.replace('{days}', Math.abs(daysRemaining).toString())}
                 </span>
               )}
             </div>
@@ -151,32 +151,32 @@ Verified by Vexa Car Insurance Tracker`;
             {currentPolicy && (
               <div className="grid grid-cols-2 gap-4 pt-2 text-sm">
                 <div>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Insurance Provider</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">{t.insuranceProvider}</span>
                   <span className="font-bold text-slate-900 dark:text-white text-base">{currentPolicy.provider}</span>
                 </div>
 
                 <div>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Policy Number</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">{t.policyNumberLabel}</span>
                   <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 text-base">{currentPolicy.policyNumber}</span>
                 </div>
 
                 <div>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Policy Start Date</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">{t.policyStartDate}</span>
                   <span className="text-slate-700 dark:text-slate-300">{currentPolicy.startDate}</span>
                 </div>
 
                 <div>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Policy Expiry Date</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">{t.policyExpiryDate}</span>
                   <span className="font-bold text-emerald-700 dark:text-emerald-400">📅 {currentPolicy.expiryDate}</span>
                 </div>
 
                 <div>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Policy Holder</span>
-                  <span className="text-slate-800 dark:text-slate-200">{currentPolicy.policyHolderName || 'Fiona Mbae'}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">{t.policyHolderLabel}</span>
+                  <span className="text-slate-800 dark:text-slate-200">{currentPolicy.policyHolderName || 'Driver'}</span>
                 </div>
 
                 <div>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Coverage Type</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">{t.coverageType}</span>
                   <span className="text-slate-800 dark:text-slate-200">{currentPolicy.coverageType || 'Comprehensive'}</span>
                 </div>
               </div>
@@ -185,11 +185,11 @@ Verified by Vexa Car Insurance Tracker`;
             {/* Document Actions */}
             <div className="flex items-center space-x-3 pt-4 border-t border-slate-200 dark:border-slate-800">
               <button
-                onClick={() => setPreviewDocUrl(currentPolicy?.documentName || 'Certificate_KDA123A.pdf')}
+                onClick={() => setPreviewDocUrl(currentPolicy?.documentName || 'Certificate.pdf')}
                 className="flex-1 flex items-center justify-center space-x-2 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 transition-colors shadow-sm"
               >
                 <Eye className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>View Document</span>
+                <span>{t.viewDocument}</span>
               </button>
 
               <button
@@ -197,7 +197,7 @@ Verified by Vexa Car Insurance Tracker`;
                 className="flex-1 flex items-center justify-center space-x-2 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 transition-colors shadow-sm"
               >
                 <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Download Document</span>
+                <span>{t.downloadDocument}</span>
               </button>
             </div>
           </div>
@@ -207,7 +207,7 @@ Verified by Vexa Car Insurance Tracker`;
             <div className="flex items-center space-x-2">
               <History className="w-4 h-4 text-slate-500 dark:text-slate-400" />
               <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                Insurance History Timeline
+                {t.insuranceHistoryTimeline}
               </h4>
             </div>
 
@@ -228,11 +228,11 @@ Verified by Vexa Car Insurance Tracker`;
                   <div>
                     {pol.status === 'active' ? (
                       <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                        🟢 Current Policy
+                        {t.currentPolicyBadge}
                       </span>
                     ) : (
                       <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700">
-                        ⚪ Expired
+                        {t.expiredBadge}
                       </span>
                     )}
                   </div>
@@ -264,16 +264,16 @@ Verified by Vexa Car Insurance Tracker`;
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-[11px]">
-                  <div><strong className="text-slate-600 block">Registration:</strong> {vehicle.registrationNumber}</div>
-                  <div><strong className="text-slate-600 block">Make/Model:</strong> {vehicle.make} {vehicle.model}</div>
-                  <div><strong className="text-slate-600 block">Insurer:</strong> {currentPolicy?.provider}</div>
-                  <div><strong className="text-slate-600 block">Policy #:</strong> {currentPolicy?.policyNumber}</div>
-                  <div><strong className="text-slate-600 block">Start Date:</strong> {currentPolicy?.startDate}</div>
-                  <div><strong className="text-slate-600 block">Expiry Date:</strong> {currentPolicy?.expiryDate}</div>
+                  <div><strong className="text-slate-600 block">{t.registrationNumberLabel}:</strong> {vehicle.registrationNumber}</div>
+                  <div><strong className="text-slate-600 block">{t.makeLabel}/{t.modelLabel}:</strong> {vehicle.make} {vehicle.model}</div>
+                  <div><strong className="text-slate-600 block">{t.insuranceProvider}:</strong> {currentPolicy?.provider}</div>
+                  <div><strong className="text-slate-600 block">{t.policyNumberLabel}:</strong> {currentPolicy?.policyNumber}</div>
+                  <div><strong className="text-slate-600 block">{t.policyStartDate}:</strong> {currentPolicy?.startDate}</div>
+                  <div><strong className="text-slate-600 block">{t.policyExpiryDate}:</strong> {currentPolicy?.expiryDate}</div>
                 </div>
 
                 <div className="pt-2 text-center text-[10px] text-emerald-700 font-bold border-t border-slate-200">
-                  ✓ VERIFIED DIGITAL INSURANCE CERTIFICATE • VEXA
+                  {t.verifiedDigitalCertBadge}
                 </div>
               </div>
 
@@ -282,7 +282,7 @@ Verified by Vexa Car Insurance Tracker`;
                   onClick={handleDownloadCertificate}
                   className="px-4 py-2 bg-emerald-500 text-white rounded-xl text-xs font-semibold"
                 >
-                  Download File
+                  {t.downloadDoc}
                 </button>
               </div>
             </div>

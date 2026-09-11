@@ -10,7 +10,7 @@ import {
 import { toast } from 'sonner';
 
 export const DocumentsRepo: React.FC = () => {
-  const { documents, vehicles, searchQuery, setIsScanModalOpen } = useVexa();
+  const { documents, vehicles, searchQuery, setIsScanModalOpen, t } = useVexa();
   const [selectedVehicleFilter, setSelectedVehicleFilter] = useState<string>('all');
   const [previewDocTitle, setPreviewDocTitle] = useState<string | null>(null);
 
@@ -24,7 +24,7 @@ export const DocumentsRepo: React.FC = () => {
   });
 
   const handleDownloadDoc = (docTitle: string) => {
-    toast.success(`Downloading ${docTitle}...`);
+    toast.success(t.downloadingDoc.replace('{title}', docTitle));
   };
 
   return (
@@ -34,10 +34,10 @@ export const DocumentsRepo: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            My Documents ({documents.length})
+            {t.myDocumentsTitle} ({documents.length})
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Access and download your uploaded vehicle insurance certificates anytime
+            {t.myDocumentsSub}
           </p>
         </div>
 
@@ -46,7 +46,7 @@ export const DocumentsRepo: React.FC = () => {
           className="inline-flex items-center justify-center space-x-2 px-5 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold rounded-2xl shadow-xl shadow-emerald-500/20 transition-all text-xs sm:text-sm"
         >
           <Plus className="w-4 h-4" />
-          <span>Upload Document</span>
+          <span>{t.uploadDocument}</span>
         </button>
       </div>
 
@@ -60,7 +60,7 @@ export const DocumentsRepo: React.FC = () => {
               : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          All Vehicles ({documents.length})
+          {t.allVehiclesFilter} ({documents.length})
         </button>
         {vehicles.map(v => (
           <button
@@ -93,7 +93,7 @@ export const DocumentsRepo: React.FC = () => {
                 <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
                   <span className="font-mono text-emerald-700 dark:text-emerald-400 font-bold">{doc.vehicleReg}</span>
                   <span>•</span>
-                  <span>Expiry: {doc.expiryDate}</span>
+                  <span>{t.expiryDateLabel}: {doc.expiryDate}</span>
                 </div>
                 <div className="flex items-center space-x-2 text-[10px] text-slate-400 dark:text-slate-500">
                   <span>Size: {doc.fileSize}</span>
@@ -106,17 +106,17 @@ export const DocumentsRepo: React.FC = () => {
             <div className="flex flex-col items-end space-y-2">
               {doc.status === 'active' && (
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                  🟢 Active
+                  {t.statusActive}
                 </span>
               )}
               {doc.status === 'expiring_soon' && (
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                  🟠 Expiring
+                  {t.statusExpiringSoon}
                 </span>
               )}
               {doc.status === 'expired' && (
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
-                  ⚪ Expired
+                  {t.statusExpired}
                 </span>
               )}
 
@@ -124,14 +124,14 @@ export const DocumentsRepo: React.FC = () => {
                 <button
                   onClick={() => setPreviewDocTitle(doc.title)}
                   className="p-2 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
-                  title="View Document"
+                  title={t.viewDoc}
                 >
                   <Eye className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleDownloadDoc(doc.title)}
                   className="p-2 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
-                  title="Download File"
+                  title={t.downloadDoc}
                 >
                   <Download className="w-4 h-4" />
                 </button>
@@ -154,7 +154,7 @@ export const DocumentsRepo: React.FC = () => {
             <div className="p-6 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 text-center space-y-3">
               <FileText className="w-12 h-12 text-emerald-600 dark:text-emerald-400 mx-auto animate-bounce" />
               <p className="text-sm font-bold text-slate-900 dark:text-white">{previewDocTitle}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Digital Copy Verified by Vexa</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t.verifiedDigitalCopy}</p>
             </div>
           </div>
         </div>

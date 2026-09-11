@@ -32,7 +32,8 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
     toggleTheme,
     logout,
     isScanModalOpen,
-    setIsScanModalOpen
+    setIsScanModalOpen,
+    t
   } = useVexa();
 
   const [isNotifOpen, setIsNotifOpen] = useState(false);
@@ -62,7 +63,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
               </div>
               <div>
                 <span className="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">
-                  Vexa
+                  {t.appName}
                 </span>
                 <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 block tracking-widest uppercase">
                   Insurance Tracker
@@ -76,7 +77,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
               className="w-full flex items-center justify-center space-x-2 py-3 px-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold rounded-2xl shadow-lg shadow-emerald-500/20 transition-all transform active:scale-95"
             >
               <Plus className="w-5 h-5" />
-              <span>Add Insurance</span>
+              <span>{t.addInsurance}</span>
             </button>
 
             {/* Nav Menu */}
@@ -90,7 +91,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
                 }`}
               >
                 <Home className="w-5 h-5" />
-                <span>Home Dashboard</span>
+                <span>{t.homeDashboard}</span>
               </button>
 
               <button
@@ -102,7 +103,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
                 }`}
               >
                 <Car className="w-5 h-5" />
-                <span>My Vehicles</span>
+                <span>{t.myVehicles}</span>
               </button>
 
               <button
@@ -114,7 +115,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
                 }`}
               >
                 <FileText className="w-5 h-5" />
-                <span>Documents</span>
+                <span>{t.documents}</span>
               </button>
 
               <button
@@ -126,7 +127,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
                 }`}
               >
                 <User className="w-5 h-5" />
-                <span>Profile & Settings</span>
+                <span>{t.profileSettings}</span>
               </button>
             </nav>
           </div>
@@ -145,7 +146,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
               </div>
               <button
                 onClick={logout}
-                title="Sign out"
+                title={t.signOut}
                 className="p-2 text-slate-500 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors"
               >
                 <LogOut className="w-4 h-4" />
@@ -168,7 +169,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
                   <input
                     type="text"
                     autoFocus
-                    placeholder="Search reg (KDA 123A), provider..."
+                    placeholder={t.searchPlaceholder}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-full pl-9 pr-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
@@ -189,7 +190,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
                 <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-sm">
                   <Car className="w-4 h-4" />
                 </div>
-                <span className="font-extrabold text-base text-slate-900 dark:text-white">Vexa</span>
+                <span className="font-extrabold text-base text-slate-900 dark:text-white">{t.appName}</span>
               </div>
             )}
 
@@ -199,7 +200,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Search vehicle reg (KDA 123A), provider (Jubilee)..."
+                  placeholder={t.searchPlaceholder}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-full pl-10 pr-4 py-2 text-xs md:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors"
@@ -209,7 +210,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
                     onClick={() => setSearchQuery('')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   >
-                    Clear
+                    {t.clear}
                   </button>
                 )}
               </div>
@@ -233,7 +234,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
               <button
                 onClick={toggleTheme}
                 className="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors"
-                title="Toggle Theme"
+                title={t.toggleTheme}
               >
                 {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
               </button>
@@ -243,7 +244,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
                 <button
                   onClick={() => setIsNotifOpen(!isNotifOpen)}
                   className="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors relative"
-                  title="Notifications"
+                  title={t.notifications}
                 >
                   <Bell className="w-4 h-4" />
                   {unreadCount > 0 && (
@@ -257,8 +258,8 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
                 {isNotifOpen && (
                   <div className="absolute right-0 mt-3 w-72 sm:w-96 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl z-50 p-4 space-y-3">
                     <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">Notifications</h4>
-                      <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">{unreadCount} new</span>
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">{t.notifications}</h4>
+                      <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">{unreadCount} {t.newNotifications}</span>
                     </div>
 
                     <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
@@ -285,7 +286,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
                           </div>
                         ))
                       ) : (
-                        <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-4">No notifications yet</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-4">{t.noNotifications}</p>
                       )}
                     </div>
                   </div>
@@ -308,7 +309,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
               }`}
             >
               <Home className="w-5 h-5" />
-              <span className="text-[10px] mt-0.5">Home</span>
+              <span className="text-[10px] mt-0.5">{t.navHome}</span>
             </button>
 
             <button
@@ -318,13 +319,13 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
               }`}
             >
               <Car className="w-5 h-5" />
-              <span className="text-[10px] mt-0.5">Vehicles</span>
+              <span className="text-[10px] mt-0.5">{t.navVehicles}</span>
             </button>
 
             {/* Prominent Floating Center Action Button */}
             <button
               onClick={() => setIsScanModalOpen(true)}
-              aria-label="Add Insurance"
+              aria-label={t.addInsurance}
               className="-mt-5 p-3.5 bg-gradient-to-tr from-emerald-500 to-teal-400 text-white rounded-2xl shadow-xl shadow-emerald-500/40 border-4 border-slate-100 dark:border-slate-950 transform active:scale-95 transition-all"
             >
               <Plus className="w-6 h-6" />
@@ -337,7 +338,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
               }`}
             >
               <FileText className="w-5 h-5" />
-              <span className="text-[10px] mt-0.5">Docs</span>
+              <span className="text-[10px] mt-0.5">{t.navDocs}</span>
             </button>
 
             <button
@@ -347,7 +348,7 @@ export const AppLayout: React.FC<Props> = ({ children }) => {
               }`}
             >
               <User className="w-5 h-5" />
-              <span className="text-[10px] mt-0.5">Profile</span>
+              <span className="text-[10px] mt-0.5">{t.navProfile}</span>
             </button>
           </nav>
 

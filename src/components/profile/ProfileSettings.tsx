@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useVexa } from '../../context/VexaContext';
+import { Language } from '../../i18n/translations';
 import {
   Bell,
   Globe,
@@ -11,8 +12,7 @@ import {
   ChevronUp,
   MessageSquare,
   Sparkles,
-  Save,
-  User as UserIcon
+  Save
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -23,7 +23,10 @@ export const ProfileSettings: React.FC = () => {
     updateNotificationSettings,
     theme,
     toggleTheme,
-    logout
+    logout,
+    language,
+    setLanguage,
+    t
   } = useVexa();
 
   const [activeSubTab, setActiveSubTab] = useState<'profile' | 'notifications' | 'settings' | 'help'>('profile');
@@ -35,38 +38,89 @@ export const ProfileSettings: React.FC = () => {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
 
   // Settings states
-  const [language, setLanguage] = useState('English');
   const [biometricEnabled, setBiometricEnabled] = useState(true);
 
   // FAQ Accordion open states
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  const faqs = [
-    {
-      q: 'How do I add insurance?',
-      a: 'Tap the "+ Add Insurance" button on the dashboard or bottom bar. You can take a photo of your certificate/sticker with your phone camera or upload a PDF/Image file.'
-    },
-    {
-      q: 'How does Vexa detect my expiry date?',
-      a: 'Vexa analyzes policy certificates and automatically finds the provider, vehicle registration, and policy expiry date.'
-    },
-    {
-      q: 'What happens when my insurance expires?',
-      a: 'Vexa marks your vehicle with a 🔴 EXPIRED status and displays a renewal alert banner on your dashboard, guiding you to upload a new certificate.'
-    },
-    {
-      q: 'Can I add multiple cars?',
-      a: 'Yes! Vexa supports unlimited vehicles in your garage. Each car has its own policy countdown, document vault, and historical records.'
-    },
-    {
-      q: 'How do I replace an old insurance document?',
-      a: 'When your policy renews, simply scan or upload the new certificate. Vexa updates your current active policy while keeping your past certificate safely in your Insurance History.'
+  const getFaqs = () => {
+    if (language === 'sw') {
+      return [
+        {
+          q: 'Je, ninawezaje kuongeza bima?',
+          a: 'Bofya kitufe cha "+ Ongeza Bima" kwenye dashibodi au pau ya chini. Unaweza kupiga picha ya stika/cheti chako kwa kamera ya simu au kupakia faili ya PDF/Picha.'
+        },
+        {
+          q: 'Je, Vexa inatambuaje tarehe ya kuisha kwa bima?',
+          a: 'Vexa inachambua hati ya bima na kupata kampuni ya bima, namba ya usajili wa gari, na tarehe ya kuisha kwa bima kiotomatiki.'
+        },
+        {
+          q: 'Nini kinatokea bima yangu inapoisha?',
+          a: 'Vexa inaweka alama ya 🔴 IMEISHA kwenye gari lako na kuonyesha bango la tahadhari kwenye dashibodi ili kukuelekeza kupakia cheti kipya.'
+        },
+        {
+          q: 'Je, ninaweza kuongeza magari mengi?',
+          a: 'Ndio! Vexa inaruhusu kusajili magari mengi bila kikomo. Kila gari lina vikumbusho vyake na hifadhi ya nyaraka.'
+        },
+        {
+          q: 'Ninawezaje kubadilisha cheti cha zamani cha bima?',
+          a: 'Bima yako inapofanywa upya, skani au pakia cheti kipya. Vexa itasasisha bima ya sasa na kuhifadhi ya zamani kwenye historia ya bima.'
+        }
+      ];
     }
-  ];
+    if (language === 'fr') {
+      return [
+        {
+          q: 'Comment ajouter une assurance ?',
+          a: 'Appuyez sur le bouton "+ Ajouter une Assurance" sur le tableau de bord. Vous pouvez prendre une photo avec votre appareil photo ou téléverser un fichier PDF/Image.'
+        },
+        {
+          q: 'Comment Vexa détecte-t-il la date d’échéance ?',
+          a: 'Vexa analyse les certificats de police et extrait automatiquement l’assureur, l’immatriculation du véhicule et la date d’échéance.'
+        },
+        {
+          q: 'Que se passe-t-il lorsque mon assurance expire ?',
+          a: 'Vexa marque votre véhicule avec un statut 🔴 EXPIRÉE et affiche une alerte de renouvellement sur votre tableau de bord pour vous inviter à téléverser un nouveau certificat.'
+        },
+        {
+          q: 'Puis-je ajouter plusieurs véhicules ?',
+          a: 'Oui ! Vexa prend en charge un nombre illimité de véhicules. Chaque voiture a son propre compte à rebours et son coffre-fort de documents.'
+        },
+        {
+          q: 'Comment remplacer un ancien document d’assurance ?',
+          a: 'Lors du renouvellement de votre police, scannez ou téléversez simplement le nouveau certificat. Vexa met à jour votre police active tout en conservant l’historique.'
+        }
+      ];
+    }
+    return [
+      {
+        q: 'How do I add insurance?',
+        a: 'Tap the "+ Add Insurance" button on the dashboard or bottom bar. You can take a photo of your certificate/sticker with your phone camera or upload a PDF/Image file.'
+      },
+      {
+        q: 'How does Vexa detect my expiry date?',
+        a: 'Vexa analyzes policy certificates and automatically finds the provider, vehicle registration, and policy expiry date.'
+      },
+      {
+        q: 'What happens when my insurance expires?',
+        a: 'Vexa marks your vehicle with a 🔴 EXPIRED status and displays a renewal alert banner on your dashboard, guiding you to upload a new certificate.'
+      },
+      {
+        q: 'Can I add multiple cars?',
+        a: 'Yes! Vexa supports unlimited vehicles in your garage. Each car has its own policy countdown, document vault, and historical records.'
+      },
+      {
+        q: 'How do I replace an old insurance document?',
+        a: 'When your policy renews, simply scan or upload the new certificate. Vexa updates your current active policy while keeping your past certificate safely in your Insurance History.'
+      }
+    ];
+  };
+
+  const faqs = getFaqs();
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success('Profile updated successfully!');
+    toast.success(t.profileUpdatedSuccess);
     setIsEditingProfile(false);
   };
 
@@ -84,7 +138,7 @@ export const ProfileSettings: React.FC = () => {
             <p className="text-xs text-slate-500 dark:text-slate-400">{user?.email || 'driver@vexa.app'}</p>
             <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 mt-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
               <Sparkles className="w-3 h-3" />
-              <span>Vexa Car Protection Member</span>
+              <span>{t.profileMemberBadge}</span>
             </span>
           </div>
         </div>
@@ -94,7 +148,7 @@ export const ProfileSettings: React.FC = () => {
           className="w-full sm:w-auto justify-center px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 hover:border-rose-500/40 rounded-xl text-xs font-semibold flex items-center space-x-2 transition-colors"
         >
           <LogOut className="w-4 h-4" />
-          <span>Log Out</span>
+          <span>{t.logOutBtn}</span>
         </button>
       </div>
 
@@ -108,7 +162,7 @@ export const ProfileSettings: React.FC = () => {
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
           }`}
         >
-          👤 My Profile
+          {t.tabMyProfile}
         </button>
         <button
           onClick={() => setActiveSubTab('notifications')}
@@ -118,7 +172,7 @@ export const ProfileSettings: React.FC = () => {
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
           }`}
         >
-          🔔 Reminders
+          {t.tabReminders}
         </button>
         <button
           onClick={() => setActiveSubTab('settings')}
@@ -128,7 +182,7 @@ export const ProfileSettings: React.FC = () => {
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
           }`}
         >
-          ⚙️ App Settings
+          {t.tabAppSettings}
         </button>
         <button
           onClick={() => setActiveSubTab('help')}
@@ -138,7 +192,7 @@ export const ProfileSettings: React.FC = () => {
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
           }`}
         >
-          🆘 Help & FAQ
+          {t.tabHelpFaq}
         </button>
       </div>
 
@@ -146,19 +200,19 @@ export const ProfileSettings: React.FC = () => {
       {activeSubTab === 'profile' && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-6 shadow-md dark:shadow-xl">
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-            <h3 className="font-bold text-slate-900 dark:text-white text-base">Account Information</h3>
+            <h3 className="font-bold text-slate-900 dark:text-white text-base">{t.accountInfoTitle}</h3>
             <button
               onClick={() => setIsEditingProfile(!isEditingProfile)}
               className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline"
             >
-              {isEditingProfile ? 'Cancel' : 'Edit Profile'}
+              {isEditingProfile ? t.cancel : t.editProfile}
             </button>
           </div>
 
           {isEditingProfile ? (
             <form onSubmit={handleSaveProfile} className="space-y-4">
               <div>
-                <label className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Full Name</label>
+                <label className="text-xs text-slate-500 dark:text-slate-400 block mb-1">{t.fullNameLabel}</label>
                 <input
                   type="text"
                   value={name}
@@ -167,7 +221,7 @@ export const ProfileSettings: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Email Address</label>
+                <label className="text-xs text-slate-500 dark:text-slate-400 block mb-1">{t.emailLabel}</label>
                 <input
                   type="email"
                   value={email}
@@ -176,7 +230,7 @@ export const ProfileSettings: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Phone Number</label>
+                <label className="text-xs text-slate-500 dark:text-slate-400 block mb-1">{t.phoneLabel}</label>
                 <input
                   type="text"
                   value={phone}
@@ -189,26 +243,26 @@ export const ProfileSettings: React.FC = () => {
                 className="px-5 py-2.5 bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-2"
               >
                 <Save className="w-4 h-4" />
-                <span>Save Changes</span>
+                <span>{t.saveChanges}</span>
               </button>
             </form>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800">
-                <span className="text-xs text-slate-500 block">Full Name</span>
+                <span className="text-xs text-slate-500 block">{t.fullNameLabel}</span>
                 <span className="font-semibold text-slate-900 dark:text-white">{user?.name || name}</span>
               </div>
               <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800">
-                <span className="text-xs text-slate-500 block">Email Address</span>
+                <span className="text-xs text-slate-500 block">{t.emailLabel}</span>
                 <span className="font-semibold text-slate-900 dark:text-white">{user?.email || email}</span>
               </div>
               <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800">
-                <span className="text-xs text-slate-500 block">Phone Number</span>
+                <span className="text-xs text-slate-500 block">{t.phoneLabel}</span>
                 <span className="font-semibold text-slate-900 dark:text-white">{user?.phone || phone || 'Not specified'}</span>
               </div>
               <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800">
-                <span className="text-xs text-slate-500 block">Account Status</span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">🟢 Verified &amp; Protected</span>
+                <span className="text-xs text-slate-500 block">{t.accountStatusLabel}</span>
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">{t.verifiedProtected}</span>
               </div>
             </div>
           )}
@@ -220,8 +274,8 @@ export const ProfileSettings: React.FC = () => {
         <div className="space-y-6">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5 shadow-md dark:shadow-xl">
             <div>
-              <h3 className="font-bold text-slate-900 dark:text-white text-base">Reminder Schedule</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Choose when Vexa reminds you before your car insurance expires</p>
+              <h3 className="font-bold text-slate-900 dark:text-white text-base">{t.reminderScheduleTitle}</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t.reminderScheduleSub}</p>
             </div>
 
             <div className="space-y-3 pt-2">
@@ -232,7 +286,7 @@ export const ProfileSettings: React.FC = () => {
                   onChange={(e) => updateNotificationSettings({ thirtyDays: e.target.checked })}
                   className="rounded text-emerald-500 focus:ring-emerald-500 w-4 h-4"
                 />
-                <span className="text-sm text-slate-800 dark:text-slate-200">☑️ 30 days before expiry</span>
+                <span className="text-sm text-slate-800 dark:text-slate-200">{t.thirtyDaysBefore}</span>
               </label>
 
               <label className="flex items-center space-x-3 p-3 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 cursor-pointer">
@@ -242,7 +296,7 @@ export const ProfileSettings: React.FC = () => {
                   onChange={(e) => updateNotificationSettings({ fourteenDays: e.target.checked })}
                   className="rounded text-emerald-500 focus:ring-emerald-500 w-4 h-4"
                 />
-                <span className="text-sm text-slate-800 dark:text-slate-200">☑️ 14 days before expiry</span>
+                <span className="text-sm text-slate-800 dark:text-slate-200">{t.fourteenDaysBefore}</span>
               </label>
 
               <label className="flex items-center space-x-3 p-3 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 cursor-pointer">
@@ -252,7 +306,7 @@ export const ProfileSettings: React.FC = () => {
                   onChange={(e) => updateNotificationSettings({ sevenDays: e.target.checked })}
                   className="rounded text-emerald-500 focus:ring-emerald-500 w-4 h-4"
                 />
-                <span className="text-sm text-slate-800 dark:text-slate-200">☑️ 7 days before expiry</span>
+                <span className="text-sm text-slate-800 dark:text-slate-200">{t.sevenDaysBefore}</span>
               </label>
 
               <label className="flex items-center space-x-3 p-3 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 cursor-pointer">
@@ -262,7 +316,7 @@ export const ProfileSettings: React.FC = () => {
                   onChange={(e) => updateNotificationSettings({ threeDays: e.target.checked })}
                   className="rounded text-emerald-500 focus:ring-emerald-500 w-4 h-4"
                 />
-                <span className="text-sm text-slate-800 dark:text-slate-200">☑️ 3 days before expiry</span>
+                <span className="text-sm text-slate-800 dark:text-slate-200">{t.threeDaysBefore}</span>
               </label>
 
               <label className="flex items-center space-x-3 p-3 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 cursor-pointer">
@@ -272,7 +326,7 @@ export const ProfileSettings: React.FC = () => {
                   onChange={(e) => updateNotificationSettings({ onExpiryDate: e.target.checked })}
                   className="rounded text-emerald-500 focus:ring-emerald-500 w-4 h-4"
                 />
-                <span className="text-sm text-slate-800 dark:text-slate-200">☑️ On expiry date</span>
+                <span className="text-sm text-slate-800 dark:text-slate-200">{t.onExpiryDateDay}</span>
               </label>
             </div>
           </div>
@@ -280,18 +334,18 @@ export const ProfileSettings: React.FC = () => {
           {/* SAMPLE REMINDER PREVIEW */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-3 shadow-md dark:shadow-xl">
             <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Push Notification Preview
+              {t.pushPreviewTitle}
             </h4>
             <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-emerald-500/30 text-xs space-y-2">
               <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-400 font-bold">
                 <div className="flex items-center space-x-2">
                   <Bell className="w-4 h-4 animate-bounce" />
-                  <span>🚗 Insurance Expiring Soon</span>
+                  <span>🚗 {t.statusExpiringSoon}</span>
                 </div>
-                <span className="text-[10px] text-slate-500">Just now</span>
+                <span className="text-[10px] text-slate-500">{t.justNow}</span>
               </div>
               <p className="text-slate-700 dark:text-slate-300">
-                Your vehicle insurance expires in 7 days. Open Vexa to view your policy and renew on time.
+                {t.pushPreviewText}
               </p>
             </div>
           </div>
@@ -301,48 +355,55 @@ export const ProfileSettings: React.FC = () => {
       {/* SUB-TAB 3: APP SETTINGS */}
       {activeSubTab === 'settings' && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-6 shadow-md dark:shadow-xl">
-          <h3 className="font-bold text-slate-900 dark:text-white text-base border-b border-slate-200 dark:border-slate-800 pb-3">Preferences &amp; Security</h3>
+          <h3 className="font-bold text-slate-900 dark:text-white text-base border-b border-slate-200 dark:border-slate-800 pb-3">{t.preferencesSecurityTitle}</h3>
 
           <div className="space-y-4 text-sm">
+            {/* Real Language Switcher */}
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800">
               <div className="flex items-center space-x-3">
                 <Globe className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                <span className="text-slate-800 dark:text-slate-200 font-medium">App Language</span>
+                <span className="text-slate-800 dark:text-slate-200 font-medium">{t.appLanguageLabel}</span>
               </div>
               <select
                 value={language}
-                onChange={(e) => setLanguage(e.target.value)}
-                className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-white"
+                onChange={(e) => {
+                  const newLang = e.target.value as Language;
+                  setLanguage(newLang);
+                  toast.success(newLang === 'sw' ? 'Lugha imebadilishwa kuwa Kiswahili' : newLang === 'fr' ? 'Langue changée en Français' : 'Language switched to English');
+                }}
+                className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 font-semibold"
               >
-                <option value="English">English</option>
-                <option value="Swahili">Swahili</option>
-                <option value="French">French</option>
+                <option value="en">English 🇬🇧</option>
+                <option value="sw">Kiswahili 🇰🇪 / 🇹🇿</option>
+                <option value="fr">Français 🇫🇷</option>
               </select>
             </div>
 
+            {/* Theme Mode Toggle */}
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800">
               <div className="flex items-center space-x-3">
                 {theme === 'dark' ? <Moon className="w-5 h-5 text-amber-400" /> : <Sun className="w-5 h-5 text-indigo-600" />}
-                <span className="text-slate-800 dark:text-slate-200 font-medium">Theme Mode</span>
+                <span className="text-slate-800 dark:text-slate-200 font-medium">{t.themeModeLabel}</span>
               </div>
               <button
                 onClick={toggleTheme}
                 className="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 text-xs font-bold rounded-xl text-slate-900 dark:text-emerald-400"
               >
-                {theme === 'dark' ? 'Dark Theme 🌙' : 'Light Theme ☀️'}
+                {theme === 'dark' ? t.darkTheme : t.lightTheme}
               </button>
             </div>
 
+            {/* Biometric Lock Toggle */}
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800">
               <div className="flex items-center space-x-3">
                 <Lock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                <span className="text-slate-800 dark:text-slate-200 font-medium">Biometric / Passcode Lock</span>
+                <span className="text-slate-800 dark:text-slate-200 font-medium">{t.biometricLockLabel}</span>
               </div>
               <input
                 type="checkbox"
                 checked={biometricEnabled}
                 onChange={(e) => setBiometricEnabled(e.target.checked)}
-                className="rounded text-emerald-500 w-4 h-4"
+                className="rounded text-emerald-500 w-4 h-4 cursor-pointer"
               />
             </div>
           </div>
@@ -353,7 +414,7 @@ export const ProfileSettings: React.FC = () => {
       {activeSubTab === 'help' && (
         <div className="space-y-6">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4 shadow-md dark:shadow-xl">
-            <h3 className="font-bold text-slate-900 dark:text-white text-base border-b border-slate-200 dark:border-slate-800 pb-3">Frequently Asked Questions</h3>
+            <h3 className="font-bold text-slate-900 dark:text-white text-base border-b border-slate-200 dark:border-slate-800 pb-3">{t.faqTitle}</h3>
 
             <div className="space-y-3">
               {faqs.map((faq, idx) => (
@@ -381,15 +442,15 @@ export const ProfileSettings: React.FC = () => {
                 <MessageSquare className="w-6 h-6" />
               </div>
               <div>
-                <h4 className="font-bold text-slate-900 dark:text-white text-sm">Need help with your insurance policy?</h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Our support team is available 24/7</p>
+                <h4 className="font-bold text-slate-900 dark:text-white text-sm">{t.needHelpTitle}</h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t.support247}</p>
               </div>
             </div>
             <button
-              onClick={() => toast.info('Support team notified!')}
+              onClick={() => toast.info(t.supportChatInitiated)}
               className="w-full sm:w-auto px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white font-semibold rounded-xl text-xs shadow-lg shadow-emerald-500/20 text-center"
             >
-              Contact Support
+              {t.contactSupportBtn}
             </button>
           </div>
         </div>

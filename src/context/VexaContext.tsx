@@ -9,6 +9,10 @@ import {
   PolicyStatus
 } from '../types/vexa';
 import { supabaseAuth, isSupabaseConfigured } from '../lib/supabase';
+import { Language, Translations, translations } from '../i18n/translations';
+
+export type { Language, Translations };
+export { translations };
 
 export interface AuthResult {
   success: boolean;
@@ -28,6 +32,8 @@ interface VexaContextType {
   searchQuery: string;
   theme: 'dark' | 'light';
   isScanModalOpen: boolean;
+  language: Language;
+  t: Translations;
   
   // Actions
   login: (email: string, pass: string) => Promise<AuthResult>;
@@ -38,6 +44,7 @@ interface VexaContextType {
   setSearchQuery: (query: string) => void;
   toggleTheme: () => void;
   setIsScanModalOpen: (open: boolean) => void;
+  setLanguage: (lang: Language) => void;
   
   addVehicle: (vehicle: Omit<Vehicle, 'id' | 'userId' | 'createdAt'>) => Vehicle;
   addInsurancePolicy: (policy: Omit<InsurancePolicy, 'id' | 'status' | 'createdAt' | 'yearPeriod'>) => InsurancePolicy;
@@ -128,6 +135,21 @@ export const VexaProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     return (localStorage.getItem('vexa_theme') as 'dark' | 'light') || 'dark';
   });
+
+  const [language, setLanguageState] = useState<Language>(() => {
+    const saved = localStorage.getItem('vexa_language');
+    if (saved === 'sw' || saved === 'fr' || saved === 'en') {
+      return saved;
+    }
+    return 'en';
+  });
+
+  const setLanguage = (lang: Language) => {
+    setLanguageState(lang);
+    localStorage.setItem('vexa_language', lang);
+  };
+
+  const t = translations[language] || translations.en;
 
   // Sync states to localstorage
   useEffect(() => {
@@ -431,6 +453,8 @@ export const VexaProvider: React.FC<{ children: React.ReactNode }> = ({ children
         searchQuery,
         theme,
         isScanModalOpen,
+        language,
+        t,
         login,
         register,
         logout,
@@ -439,6 +463,7 @@ export const VexaProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setSearchQuery,
         toggleTheme,
         setIsScanModalOpen,
+        setLanguage,
         addVehicle,
         addInsurancePolicy,
         updateInsurancePolicy,
